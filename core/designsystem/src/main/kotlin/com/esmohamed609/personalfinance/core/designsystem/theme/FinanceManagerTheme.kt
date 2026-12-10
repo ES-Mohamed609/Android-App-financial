@@ -1,5 +1,6 @@
 package com.esmohamed609.personalfinance.core.designsystem.theme
 
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -12,20 +13,12 @@ private val LocalFinanceTextStyles = staticCompositionLocalOf { DefaultFinanceTe
  * App theme. Wraps [MaterialTheme] with the brand color schemes, typography and shapes, and provides
  * finance-specific tokens through [FinanceTheme].
  *
- * @param themeMode Light, Dark, or follow the system setting.
+ * The persisted Light / Dark / System choice lives in core:model's ThemeMode; resolve it to
+ * [darkTheme] at the call site. The default follows the system setting.
  */
 @Composable
 fun FinanceManagerTheme(
-    themeMode: ThemeMode = ThemeMode.System,
-    content: @Composable () -> Unit,
-) {
-    FinanceManagerTheme(darkTheme = themeMode.isDark(), content = content)
-}
-
-/** App theme with an already resolved light or dark choice. */
-@Composable
-fun FinanceManagerTheme(
-    darkTheme: Boolean,
+    darkTheme: Boolean = isSystemInDarkTheme(),
     content: @Composable () -> Unit,
 ) {
     CompositionLocalProvider(
