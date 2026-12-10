@@ -66,7 +66,9 @@ class GoalsScreenTest {
         composeRule.onNodeWithTag(GoalsTestTags.SUMMARY).assertIsDisplayed()
         composeRule.onNodeWithText("Total saved").assertIsDisplayed()
         composeRule.onNodeWithText("Emergency Fund").assertIsDisplayed()
-        composeRule.onNodeWithText("46%").assertIsDisplayed() // 27,500 of 60,000
+        // 27,500 of 60,000. The card may sit below the summary on a small screen, so scroll to it first.
+        composeRule.onNodeWithTag(GoalsTestTags.LIST).performScrollToNode(hasText("46%"))
+        composeRule.onNodeWithText("46%").assertIsDisplayed()
         composeRule.onNodeWithTag(GoalsTestTags.LIST).performScrollToNode(hasText("Completed"))
         composeRule.onNodeWithTag(GoalsTestTags.LIST).performScrollToNode(hasText("Personal Savings"))
         composeRule.onNodeWithText("Personal Savings").performClick()
