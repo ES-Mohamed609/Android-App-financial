@@ -6,6 +6,9 @@ import com.esmohamed609.personalfinance.core.data.income.OfflineIncomeRepository
 import com.esmohamed609.personalfinance.core.database.FinanceDatabase
 import com.esmohamed609.personalfinance.core.domain.account.AccountHistoryChecker
 import com.esmohamed609.personalfinance.core.domain.account.AccountUseCases
+import com.esmohamed609.personalfinance.core.domain.analytics.AccountAnalyticsSource
+import com.esmohamed609.personalfinance.core.domain.analytics.AnalyticsUseCases
+import com.esmohamed609.personalfinance.core.domain.analytics.IncomeAnalyticsSource
 import com.esmohamed609.personalfinance.core.domain.income.IncomeAccountHistorySource
 import com.esmohamed609.personalfinance.core.domain.income.IncomeUseCases
 
@@ -34,5 +37,18 @@ class AppContainer(context: Context) {
 
     val incomeUseCases: IncomeUseCases by lazy {
         IncomeUseCases.create(incomeRepository, accountRepository)
+    }
+
+    /**
+     * Reports and other summaries read every feature's records through these sources. Each feature
+     * that stores income, spending, transfers, accounts or budgets adds its source here.
+     */
+    val analyticsUseCases: AnalyticsUseCases by lazy {
+        AnalyticsUseCases.create(
+            sources = listOf(
+                AccountAnalyticsSource(accountRepository),
+                IncomeAnalyticsSource(incomeRepository),
+            ),
+        )
     }
 }

@@ -43,6 +43,7 @@ import com.esmohamed609.personalfinance.core.navigation.navigateToTopLevel
  * run without a database).
  * @param activityContent the Activity tab (income for now), given a way to switch tabs; when null a
  * placeholder is shown.
+ * @param reportsContent the Reports tab, given a way to switch tabs; when null a placeholder is shown.
  */
 @Composable
 fun FinanceApp(
@@ -52,6 +53,7 @@ fun FinanceApp(
     navController: NavHostController = rememberNavController(),
     walletsContent: (@Composable () -> Unit)? = null,
     activityContent: (@Composable (openTab: (TopLevelDestination) -> Unit) -> Unit)? = null,
+    reportsContent: (@Composable (openTab: (TopLevelDestination) -> Unit) -> Unit)? = null,
 ) {
     FinanceManagerTheme(darkTheme = themeMode.isDark()) {
         FinanceAppShell(
@@ -59,6 +61,7 @@ fun FinanceApp(
             onThemeModeChange = onThemeModeChange,
             walletsContent = walletsContent,
             activityContent = activityContent,
+            reportsContent = reportsContent,
             navController = navController,
             modifier = modifier,
         )
@@ -73,6 +76,7 @@ private fun FinanceAppShell(
     navController: NavHostController,
     walletsContent: (@Composable () -> Unit)?,
     activityContent: (@Composable (openTab: (TopLevelDestination) -> Unit) -> Unit)?,
+    reportsContent: (@Composable (openTab: (TopLevelDestination) -> Unit) -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
     val backStackEntry by navController.currentBackStackEntryAsState()
@@ -133,6 +137,10 @@ private fun FinanceAppShell(
                         destination == TopLevelDestination.ACTIVITY && activityContent != null ->
                             TabContent(destination) {
                                 activityContent { tab -> navController.navigateToTopLevel(tab) }
+                            }
+                        destination == TopLevelDestination.REPORTS && reportsContent != null ->
+                            TabContent(destination) {
+                                reportsContent { tab -> navController.navigateToTopLevel(tab) }
                             }
                         else -> PlaceholderScreen(destination)
                     }
