@@ -107,7 +107,10 @@ class HomeScreenTest {
     fun countersSettleOnTheExactSummaryValues() {
         val s = summary()
         show(HomeUiState.Success(s, today))
-        composeRule.waitForIdle()
+        val balance = formatMoney(55_001_30, "EGP")
+        composeRule.waitUntil(timeoutMillis = 5_000) {
+            composeRule.onAllNodesWithText(balance).fetchSemanticsNodes().isNotEmpty()
+        }
 
         composeRule.onNodeWithTag(HomeTestTags.TOTAL_BALANCE).assertTextEquals(formatMoney(55_001_30, "EGP"))
         scrollTo(HomeTestTags.SAVINGS_RATE)
@@ -159,6 +162,7 @@ class HomeScreenTest {
         val events = mutableListOf<String>()
         show(HomeUiState.Success(summary(withAccounts = false), today), events = events)
 
+        composeRule.onNodeWithTag(HomeTestTags.LIST).performScrollToNode(hasText("Welcome! Add your first account"))
         composeRule.onNodeWithText("Welcome! Add your first account").assertIsDisplayed()
         composeRule.onNodeWithText("Go to Wallets").performClick()
         assertEquals(listOf("wallets"), events)
