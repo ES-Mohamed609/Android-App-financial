@@ -30,8 +30,8 @@ class ThemeSwitchingTest {
     @get:Rule
     val composeRule = createComposeRule()
 
-    private val lightBackground = Color(0xFFF7F9FC)
-    private val darkBackground = Color(0xFF101820)
+    private val lightBackground = Color(0xFFFAF8F3)
+    private val darkBackground = Color(0xFF0A1530)
 
     @Test
     fun themePickerShowsCurrentChoiceAndAppliesANewOne() {
