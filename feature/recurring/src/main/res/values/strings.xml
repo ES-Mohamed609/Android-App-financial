@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="recurring_title">Recurring</string>
+    <string name="recurring_new">New rule</string>
+    <string name="recurring_empty_title">No recurring transactions yet</string>
+    <string name="recurring_empty_message">Add your salary, subscriptions and monthly bills once, and they are recorded on their dates automatically.</string>
+    <string name="recurring_empty_action">Add a rule</string>
+    <string name="recurring_no_accounts_title">Add an account first</string>
+    <string name="recurring_no_accounts_message">Recurring income and expenses are recorded into an account.</string>
+    <string name="recurring_no_accounts_action">Open Wallets</string>
+    <string name="recurring_error_title">Couldn\'t load recurring rules</string>
+    <string name="recurring_error_message">Something went wrong while reading your data.</string>
+    <string name="recurring_retry">Try again</string>
+    <string name="recurring_loading">Loading recurring rules</string>
+
+    <string name="recurring_summary_active">Active</string>
+    <string name="recurring_summary_paused">Paused</string>
+    <string name="recurring_summary_attention">Need attention</string>
+    <string name="recurring_section_active">Active</string>
+    <string name="recurring_section_paused">Paused</string>
+    <string name="recurring_section_ended">Ended</string>
+    <string name="recurring_attention_banner">%1$d recorded date(s) were skipped because the balance was too low. Open the rule to retry.</string>
+
+    <string name="recurring_next">Next: %1$s</string>
+    <string name="recurring_status_paused">Paused</string>
+    <string name="recurring_status_ended">Ended</string>
+    <string name="recurring_pending_badge">%1$d to retry</string>
+    <string name="recurring_archived_account">%1$s (archived)</string>
+
+    <string name="kind_salary">Salary</string>
+    <string name="kind_subscription">Subscription</string>
+    <string name="kind_bill">Bill</string>
+    <string name="kind_other_income">Other income</string>
+    <string name="kind_other_expense">Other expense</string>
+    <string name="type_income">Income</string>
+    <string name="type_expense">Expense</string>
+
+    <string name="frequency_daily">Daily</string>
+    <string name="frequency_weekly">Weekly</string>
+    <string name="frequency_monthly">Monthly</string>
+    <string name="frequency_yearly">Yearly</string>
+    <string name="frequency_custom">Custom</string>
+    <string name="frequency_every_days">Every %1$d days</string>
+    <string name="frequency_every_weeks">Every %1$d weeks</string>
+    <string name="frequency_every_months">Every %1$d months</string>
+    <string name="frequency_every_years">Every %1$d years</string>
+    <string name="unit_days">Days</string>
+    <string name="unit_weeks">Weeks</string>
+    <string name="unit_months">Months</string>
+    <string name="unit_years">Years</string>
+
+    <string name="editor_new_title">New recurring rule</string>
+    <string name="editor_edit_title">Edit recurring rule</string>
+    <string name="editor_close">Close</string>
+    <string name="editor_save">Save</string>
+    <string name="editor_kind">What is it?</string>
+    <string name="editor_name">Name</string>
+    <string name="editor_name_placeholder">e.g. Netflix, Rent, Salary</string>
+    <string name="editor_amount">Amount</string>
+    <string name="editor_account">Account</string>
+    <string name="editor_account_balance">Balance %1$s</string>
+    <string name="editor_category">Category</string>
+    <string name="editor_frequency">Repeats</string>
+    <string name="editor_every">Every</string>
+    <string name="editor_start">Starts on</string>
+    <string name="editor_end">Ends</string>
+    <string name="editor_end_never">Never</string>
+    <string name="editor_end_on">On %1$s</string>
+    <string name="editor_end_pick">Pick end date</string>
+    <string name="editor_notes">Notes (optional)</string>
+    <string name="editor_upcoming">Upcoming: %1$s</string>
+    <string name="editor_no_upcoming">No dates left before the end date.</string>
+    <string name="editor_backfill">%1$d past date(s) since the start will be recorded right away.</string>
+    <string name="editor_edit_hint">Changes apply from the next date on. Already recorded transactions are not changed.</string>
+    <string name="editor_ok">OK</string>
+    <string name="editor_cancel">Cancel</string>
+
+    <string name="error_name_blank">Give the rule a name</string>
+    <string name="error_name_too_long">Use at most 60 characters</string>
+    <string name="error_amount_blank">Enter an amount</string>
+    <string name="error_amount_invalid">Enter a valid amount for %1$s</string>
+    <string name="error_amount_not_positive">The amount must be more than zero</string>
+    <string name="error_account_missing">Choose an account</string>
+    <string name="error_account_archived">This account is archived</string>
+    <string name="error_category_missing">Choose a category</string>
+    <string name="error_interval_invalid">Enter a whole number from 1 to 999</string>
+    <string name="error_end_before_start">The end date can\'t be before the start date</string>
+    <string name="error_start_too_old">The start date can be at most one year ago</string>
+    <string name="error_notes_too_long">Use at most 500 characters</string>
+
+    <string name="details_amount">Amount</string>
+    <string name="details_account">Account</string>
+    <string name="details_category">Category</string>
+    <string name="details_schedule">Repeats</string>
+    <string name="details_starts">Starts</string>
+    <string name="details_ends">Ends</string>
+    <string name="details_next">Next date</string>
+    <string name="details_none">—</string>
+    <string name="details_edit">Edit</string>
+    <string name="details_pause">Pause</string>
+    <string name="details_resume">Resume</string>
+    <string name="details_end">End rule</string>
+    <string name="details_delete">Delete</string>
+    <string name="details_history">History</string>
+    <string name="details_history_empty">Nothing recorded yet.</string>
+    <string name="details_retry">Retry</string>
+    <string name="details_paused_hint">Dates that pass while paused are skipped.</string>
+    <string name="occurrence_posted">Recorded</string>
+    <string name="occurrence_insufficient">Not enough balance</string>
+    <string name="occurrence_failed">Not recorded</string>
+
+    <string name="delete_title">Delete this rule?</string>
+    <string name="delete_message">It has not recorded anything yet, so nothing else is removed.</string>
+    <string name="delete_confirm">Delete</string>
+    <string name="end_title">End this rule?</string>
+    <string name="end_message">Nothing new will be recorded. Its history and recorded transactions stay.</string>
+    <string name="end_confirm">End rule</string>
+
+    <string name="message_saved">Rule saved</string>
+    <string name="message_paused">Rule paused</string>
+    <string name="message_resumed">Rule resumed</string>
+    <string name="message_ended">Rule ended</string>
+    <string name="message_deleted">Rule deleted</string>
+    <string name="message_has_history">This rule has history, so it can only be ended</string>
+    <string name="message_retry_posted">Recorded</string>
+    <string name="message_retry_insufficient">Still not enough balance in the account</string>
+    <string name="message_retry_unavailable">The account or category can\'t take new records. Edit the rule first.</string>
+    <string name="message_error">Something went wrong. Try again.</string>
+</resources>

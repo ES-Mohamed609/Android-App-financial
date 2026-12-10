@@ -4,6 +4,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.outlined.EventRepeat
 import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -43,6 +45,8 @@ import com.esmohamed609.personalfinance.core.navigation.navigateToTopLevel
  * run without a database).
  * @param activityContent the Activity tab (income for now), given a way to switch tabs; when null a
  * placeholder is shown.
+ * @param recurringContent the recurring rules screen, opened from the Activity tab's top bar; when
+ * null the entry point is hidden.
  */
 @Composable
 fun FinanceApp(
@@ -52,6 +56,7 @@ fun FinanceApp(
     navController: NavHostController = rememberNavController(),
     walletsContent: (@Composable () -> Unit)? = null,
     activityContent: (@Composable (openTab: (TopLevelDestination) -> Unit) -> Unit)? = null,
+    recurringContent: (@Composable (openTab: (TopLevelDestination) -> Unit) -> Unit)? = null,
 ) {
     FinanceManagerTheme(darkTheme = themeMode.isDark()) {
         FinanceAppShell(
@@ -59,6 +64,7 @@ fun FinanceApp(
             onThemeModeChange = onThemeModeChange,
             walletsContent = walletsContent,
             activityContent = activityContent,
+            recurringContent = recurringContent,
             navController = navController,
             modifier = modifier,
         )
@@ -73,11 +79,17 @@ private fun FinanceAppShell(
     navController: NavHostController,
     walletsContent: (@Composable () -> Unit)?,
     activityContent: (@Composable (openTab: (TopLevelDestination) -> Unit) -> Unit)?,
+    recurringContent: (@Composable (openTab: (TopLevelDestination) -> Unit) -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
     val backStackEntry by navController.currentBackStackEntryAsState()
-    val currentDestination = TopLevelDestination.fromRoute(backStackEntry?.destination?.route)
-        ?: TopLevelDestination.START
+    val onRecurring = backStackEntry?.destination?.route == RECURRING_ROUTE
+    // The recurring screen belongs to Activity, so that tab stays selected while it is open.
+    val currentDestination = if (onRecurring) {
+        TopLevelDestination.ACTIVITY
+    } else {
+        TopLevelDestination.fromRoute(backStackEntry?.destination?.route) ?: TopLevelDestination.START
+    }
     var showThemePicker by rememberSaveable { mutableStateOf(false) }
 
     Scaffold(
@@ -85,8 +97,28 @@ private fun FinanceAppShell(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             CenterAlignedTopAppBar(
-                title = { Text(stringResource(currentDestination.ui.labelRes)) },
+                title = {
+                    Text(stringResource(if (onRecurring) R.string.recurring_screen_title else currentDestination.ui.labelRes))
+                },
+                navigationIcon = {
+                    if (onRecurring) {
+                        IconButton(
+                            onClick = { navController.popBackStack() },
+                            modifier = Modifier.testTag(AppTestTags.BACK_BUTTON),
+                        ) {
+                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.navigate_back))
+                        }
+                    }
+                },
                 actions = {
+                    if (currentDestination == TopLevelDestination.ACTIVITY && !onRecurring && recurringContent != null) {
+                        IconButton(
+                            onClick = { navController.navigate(RECURRING_ROUTE) { launchSingleTop = true } },
+                            modifier = Modifier.testTag(AppTestTags.RECURRING_BUTTON),
+                        ) {
+                            Icon(Icons.Outlined.EventRepeat, contentDescription = stringResource(R.string.recurring_open))
+                        }
+                    }
                     IconButton(
                         onClick = { showThemePicker = true },
                         modifier = Modifier.testTag(AppTestTags.THEME_BUTTON),
@@ -138,6 +170,13 @@ private fun FinanceAppShell(
                     }
                 }
             }
+            if (recurringContent != null) {
+                composable(RECURRING_ROUTE) {
+                    Box(modifier = Modifier.fillMaxSize().testTag(AppTestTags.RECURRING_SCREEN)) {
+                        recurringContent { tab -> navController.navigateToTopLevel(tab) }
+                    }
+                }
+            }
         }
     }
 
@@ -159,3 +198,6 @@ private fun TabContent(destination: TopLevelDestination, content: @Composable ()
             .testTag(AppTestTags.screen(destination)),
     ) { content() }
 }
+
+/** Route of the recurring rules screen, stacked on the Activity tab. */
+const val RECURRING_ROUTE = "recurring"
