@@ -11,8 +11,12 @@ import com.esmohamed609.personalfinance.core.data.transfer.OfflineTransferReposi
 import com.esmohamed609.personalfinance.core.database.FinanceDatabase
 import com.esmohamed609.personalfinance.core.domain.TransactionRunner
 import com.esmohamed609.personalfinance.core.domain.account.AccountBalances
+import com.esmohamed609.personalfinance.core.datastore.PrivacySettingsStore
 import com.esmohamed609.personalfinance.core.domain.account.AccountHistoryChecker
 import com.esmohamed609.personalfinance.core.domain.account.AccountUseCases
+import com.esmohamed609.personalfinance.core.domain.dashboard.DashboardUseCases
+import com.esmohamed609.personalfinance.core.domain.dashboard.ExpenseDashboardSource
+import com.esmohamed609.personalfinance.core.domain.dashboard.IncomeDashboardSource
 import com.esmohamed609.personalfinance.core.domain.expense.ExpenseAccountHistorySource
 import com.esmohamed609.personalfinance.core.domain.expense.ExpenseUseCases
 import com.esmohamed609.personalfinance.core.domain.expense.PruneReceiptsUseCase
@@ -20,6 +24,7 @@ import com.esmohamed609.personalfinance.core.domain.income.IncomeAccountHistoryS
 import com.esmohamed609.personalfinance.core.domain.income.IncomeUseCases
 import com.esmohamed609.personalfinance.core.domain.transaction.ObserveActivityUseCase
 import com.esmohamed609.personalfinance.core.domain.transfer.TransferAccountHistorySource
+import com.esmohamed609.personalfinance.core.domain.transfer.TransferDashboardSource
 import com.esmohamed609.personalfinance.core.domain.transfer.TransferUseCases
 
 /** Manual dependency wiring for the whole app. Created once by [FinanceApplication]. */
@@ -85,4 +90,20 @@ class AppContainer(context: Context) {
     val transferUseCases: TransferUseCases by lazy {
         TransferUseCases.create(transferRepository, accountRepository, accountBalances, transactionRunner)
     }
+    /**
+     * The Home dashboard reads every feature's records through these sources. Expenses and
+     * transfers add a DashboardEntrySource here; budgets and goals replace the None sources.
+     */
+    val dashboardUseCases: DashboardUseCases by lazy {
+        DashboardUseCases.create(
+            accountRepository = accountRepository,
+            entrySources = listOf(
+                IncomeDashboardSource(incomeRepository),
+                ExpenseDashboardSource(expenseRepository),
+                TransferDashboardSource(transferRepository),
+            ),
+        )
+    }
+
+    val privacySettings: PrivacySettingsStore by lazy { PrivacySettingsStore.create(context) }
 }

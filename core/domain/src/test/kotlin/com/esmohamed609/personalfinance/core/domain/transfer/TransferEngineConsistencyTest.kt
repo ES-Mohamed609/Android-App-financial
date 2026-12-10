@@ -2,6 +2,9 @@ package com.esmohamed609.personalfinance.core.domain.transfer
 
 import com.esmohamed609.personalfinance.core.domain.TimeProvider
 import com.esmohamed609.personalfinance.core.model.transfer.TransferPurpose
+import com.esmohamed609.personalfinance.core.domain.dashboard.DashboardCalculator
+import com.esmohamed609.personalfinance.core.model.dashboard.DashboardEntryKind
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -234,6 +237,20 @@ class TransferEngineConsistencyTest {
         val deleted = (engine.delete(created.id) as TransferResult.Deleted).transfer
         engine.restore(deleted)
         assertEquals(4, ledger.transactionsStarted)
+    }
+
+    @Test
+    fun dashboardListsTransfersButNeverCountsThemAsIncomeOrSpending() = runTest {
+        val cash = ledger.account("Cash", 100_00)
+        val bank = ledger.account("Bank", 0)
+        engine.execute(request(cash, bank, 40_00, notes = "Rent share"))
+
+        val entries = TransferDashboardSource(ledger.repository).observeEntries().first()
+
+        assertEquals(DashboardEntryKind.TRANSFER, entries.single().kind)
+        assertEquals("Rent share", entries.single().title)
+        assertEquals(0L, DashboardCalculator.total(entries, DashboardEntryKind.INCOME, "EGP"))
+        assertEquals(0L, DashboardCalculator.total(entries, DashboardEntryKind.EXPENSE, "EGP"))
     }
 
     // Validation.

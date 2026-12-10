@@ -43,6 +43,7 @@ import com.esmohamed609.personalfinance.core.navigation.navigateToTopLevel
  * new value back through [themeMode].
  * @param walletsContent the Wallets tab, given a way to open the transfers screen; when null a
  * placeholder is shown (used by shell tests that run without a database).
+ * @param homeContent the Home dashboard, given a way to switch tabs; when null a placeholder is shown.
  * @param activityContent the Activity tab (income for now), given a way to switch tabs; when null a
  * placeholder is shown.
  * @param transfersContent the transfers screen, opened from Wallets; when null a placeholder is shown.
@@ -56,6 +57,7 @@ fun FinanceApp(
     walletsContent: (@Composable (openTransfers: () -> Unit) -> Unit)? = null,
     activityContent: (@Composable (openTab: (TopLevelDestination) -> Unit) -> Unit)? = null,
     transfersContent: (@Composable () -> Unit)? = null,
+    homeContent: (@Composable (openTab: (TopLevelDestination) -> Unit) -> Unit)? = null,
 ) {
     FinanceManagerTheme(darkTheme = themeMode.isDark()) {
         FinanceAppShell(
@@ -64,6 +66,7 @@ fun FinanceApp(
             walletsContent = walletsContent,
             activityContent = activityContent,
             transfersContent = transfersContent,
+            homeContent = homeContent,
             navController = navController,
             modifier = modifier,
         )
@@ -79,6 +82,7 @@ private fun FinanceAppShell(
     walletsContent: (@Composable (openTransfers: () -> Unit) -> Unit)?,
     activityContent: (@Composable (openTab: (TopLevelDestination) -> Unit) -> Unit)?,
     transfersContent: (@Composable () -> Unit)?,
+    homeContent: (@Composable (openTab: (TopLevelDestination) -> Unit) -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
     val backStackEntry by navController.currentBackStackEntryAsState()
@@ -149,6 +153,10 @@ private fun FinanceAppShell(
             TopLevelDestination.entries.forEach { destination ->
                 composable(destination.route) {
                     when {
+                        destination == TopLevelDestination.HOME && homeContent != null ->
+                            TabContent(destination) {
+                                homeContent { tab -> navController.navigateToTopLevel(tab) }
+                            }
                         destination == TopLevelDestination.WALLETS && walletsContent != null ->
                             TabContent(destination) {
                                 walletsContent { navController.navigate(SecondaryDestination.TRANSFERS.route) }
