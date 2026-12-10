@@ -7,6 +7,7 @@ import com.esmohamed609.personalfinance.core.data.account.RoomAccountBalances
 import com.esmohamed609.personalfinance.core.data.expense.FileReceiptStore
 import com.esmohamed609.personalfinance.core.data.expense.OfflineExpenseRepository
 import com.esmohamed609.personalfinance.core.data.income.OfflineIncomeRepository
+import com.esmohamed609.personalfinance.core.data.recurring.OfflineRecurringRepository
 import com.esmohamed609.personalfinance.core.data.transfer.OfflineTransferRepository
 import com.esmohamed609.personalfinance.core.database.FinanceDatabase
 import com.esmohamed609.personalfinance.core.domain.TransactionRunner
@@ -18,12 +19,20 @@ import com.esmohamed609.personalfinance.core.domain.expense.ExpenseUseCases
 import com.esmohamed609.personalfinance.core.domain.expense.PruneReceiptsUseCase
 import com.esmohamed609.personalfinance.core.domain.income.IncomeAccountHistorySource
 import com.esmohamed609.personalfinance.core.domain.income.IncomeUseCases
+import com.esmohamed609.personalfinance.core.domain.recurring.RecurringAccountHistorySource
+import com.esmohamed609.personalfinance.core.domain.recurring.RecurringRunRequester
+import com.esmohamed609.personalfinance.core.domain.recurring.RecurringUseCases
+import com.esmohamed609.personalfinance.core.domain.recurring.RepositoryRecurringPoster
+import com.esmohamed609.personalfinance.core.domain.TimeProvider
+import com.esmohamed609.personalfinance.recurring.RecurringWork
 import com.esmohamed609.personalfinance.core.domain.transaction.ObserveActivityUseCase
 import com.esmohamed609.personalfinance.core.domain.transfer.TransferAccountHistorySource
 import com.esmohamed609.personalfinance.core.domain.transfer.TransferUseCases
 
 /** Manual dependency wiring for the whole app. Created once by [FinanceApplication]. */
 class AppContainer(context: Context) {
+
+    private val appContext: Context = context.applicationContext
 
     private val database by lazy { FinanceDatabase.create(context) }
 
@@ -41,6 +50,8 @@ class AppContainer(context: Context) {
 
     private val transferRepository by lazy { OfflineTransferRepository(database.transferDao()) }
 
+    private val recurringRepository by lazy { OfflineRecurringRepository(database.recurringDao()) }
+
     /** One database transaction around a block; used by the transfer engine and any atomic job. */
     val transactionRunner: TransactionRunner by lazy { RoomTransactionRunner(database) }
 
@@ -57,6 +68,7 @@ class AppContainer(context: Context) {
                 IncomeAccountHistorySource(incomeRepository),
                 ExpenseAccountHistorySource(expenseRepository),
                 TransferAccountHistorySource(transferRepository),
+                RecurringAccountHistorySource(recurringRepository),
             ),
         )
     }
@@ -84,5 +96,27 @@ class AppContainer(context: Context) {
     /** Account-to-account transfers; the engine is the only writer of transfers. */
     val transferUseCases: TransferUseCases by lazy {
         TransferUseCases.create(transferRepository, accountRepository, accountBalances, transactionRunner)
+    }
+
+    /**
+     * Recurring income and expenses. Generated records go through the income and expense
+     * repositories inside [transactionRunner], with the engine's balance rule for expenses.
+     */
+    val recurringUseCases: RecurringUseCases by lazy {
+        val poster = RepositoryRecurringPoster(
+            accounts = accountRepository,
+            income = incomeRepository,
+            expenses = expenseRepository,
+            balances = accountBalances,
+            timeProvider = TimeProvider.System,
+        )
+        RecurringUseCases.create(
+            repository = recurringRepository,
+            accounts = accountRepository,
+            categories = poster,
+            poster = poster,
+            runner = transactionRunner,
+            runRequester = RecurringRunRequester { RecurringWork.runNow(appContext) },
+        )
     }
 }
