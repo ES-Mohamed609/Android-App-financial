@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- List -->
+    <string name="activity_add_expense">Add expense</string>
+    <string name="activity_add_income">Add income</string>
+    <string name="activity_search">Search transactions</string>
+    <string name="activity_search_placeholder">Description, notes, category or account</string>
+    <string name="activity_search_clear">Clear search</string>
+    <string name="activity_loading">Loading transactions…</string>
+    <string name="activity_error_title">Couldn\'t load your transactions</string>
+    <string name="activity_error_message">Something went wrong while reading your transactions. Your data is safe on this device.</string>
+    <string name="activity_empty_title">No transactions yet</string>
+    <string name="activity_empty_message">Record what you spend and what you earn to see where your money goes.</string>
+    <string name="activity_no_accounts_title">Add an account first</string>
+    <string name="activity_no_accounts_message">Every transaction belongs to an account. Add your wallet, bank or mobile wallet in Wallets, then come back.</string>
+    <string name="activity_no_accounts_action">Go to Wallets</string>
+    <string name="activity_no_results_title">No matching transactions</string>
+    <string name="activity_no_results_message">Try another search or clear the filters.</string>
+    <string name="activity_clear_filters">Clear filters</string>
+    <string name="activity_today">Today</string>
+    <string name="activity_yesterday">Yesterday</string>
+    <string name="activity_archived_account">%s (archived)</string>
+    <string name="activity_item_subtitle">%1$s · %2$s</string>
+    <string name="activity_receipt_attached">Receipt attached</string>
+    <string name="activity_kind_income">Income</string>
+    <string name="activity_kind_expense">Expense</string>
+    <string name="activity_kind_transfer">Transfer</string>
+    <string name="activity_kind_savings">Savings</string>
+    <string name="activity_essential">Essential</string>
+    <string name="activity_optional">Optional</string>
+
+    <!-- Filters -->
+    <string name="filter_type">Type</string>
+    <string name="filter_category">Category</string>
+    <string name="filter_account">Account</string>
+    <plurals name="filter_categories_selected">
+        <item quantity="one">%d category</item>
+        <item quantity="other">%d categories</item>
+    </plurals>
+    <plurals name="filter_accounts_selected">
+        <item quantity="one">%d account</item>
+        <item quantity="other">%d accounts</item>
+    </plurals>
+    <string name="filter_clear">Clear</string>
+    <string name="filter_done">Done</string>
+    <string name="filter_type_title">Show</string>
+    <string name="filter_type_all">All transactions</string>
+    <string name="filter_type_expenses">Expenses</string>
+    <string name="filter_type_essential">Essential expenses</string>
+    <string name="filter_type_optional">Optional expenses</string>
+    <string name="filter_type_income">Income</string>
+    <string name="filter_date_title">Show transactions from</string>
+    <string name="filter_category_title">Filter by category</string>
+    <string name="filter_category_expenses">Expense categories</string>
+    <string name="filter_category_income">Income sources</string>
+    <string name="filter_account_title">Filter by account</string>
+    <string name="date_preset_all">All time</string>
+    <string name="date_preset_this_month">This month</string>
+    <string name="date_preset_last_month">Last month</string>
+    <string name="date_preset_last_3_months">Last 3 months</string>
+    <string name="date_preset_this_year">This year</string>
+    <string name="date_preset_custom">Custom range…</string>
+    <string name="date_range_format">%1$s – %2$s</string>
+    <string name="date_range_title">Choose dates</string>
+    <string name="date_range_apply">Apply</string>
+    <string name="archived_label">Archived</string>
+    <string name="activity_cancel">Cancel</string>
+
+    <!-- Summary -->
+    <string name="summary_spent">Spent</string>
+    <string name="summary_spent_filtered">Spent, matching filters</string>
+    <string name="summary_earned">Income</string>
+    <string name="summary_earned_filtered">Income, matching filters</string>
+    <string name="summary_net">Net</string>
+    <plurals name="summary_expenses">
+        <item quantity="one">%d expense</item>
+        <item quantity="other">%d expenses</item>
+    </plurals>
+    <string name="summary_average">Average %s</string>
+    <string name="summary_essential_share">Essential %1$d%% · %2$s</string>
+    <string name="summary_optional_share">Optional %1$d%% · %2$s</string>
+    <string name="summary_this_month">Spent this month</string>
+    <string name="summary_last_month">Last month</string>
+    <string name="summary_change_up">Up %d%% on last month</string>
+    <string name="summary_change_down">Down %d%% on last month</string>
+    <string name="summary_change_same">Same as last month</string>
+    <string name="summary_by_category">Top categories</string>
+    <string name="summary_share">%1$d%% · %2$s</string>
+    <string name="summary_other_currencies">Also in %s. Totals are kept per currency and are not converted.</string>
+    <string name="summary_transfers_note">Transfers and savings are not counted as spending.</string>
+
+    <!-- Details -->
+    <string name="details_title_expense">Expense details</string>
+    <string name="details_title_income">Income details</string>
+    <string name="details_category">Category</string>
+    <string name="details_source">Source</string>
+    <string name="details_account">Account</string>
+    <string name="details_date">Date</string>
+    <string name="details_necessity">Type of spending</string>
+    <string name="details_description">Description</string>
+    <string name="details_notes">Notes</string>
+    <string name="details_receipt">Receipt</string>
+    <string name="details_receipt_image">Receipt photo, tap to enlarge</string>
+    <string name="details_receipt_full">Receipt photo</string>
+    <string name="details_created">Added %s</string>
+    <string name="details_updated">Edited %s</string>
+    <string name="details_edit">Edit</string>
+    <string name="details_delete">Delete</string>
+    <string name="details_close">Close</string>
+</resources>

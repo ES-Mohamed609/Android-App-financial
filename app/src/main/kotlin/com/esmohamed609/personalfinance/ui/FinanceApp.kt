@@ -44,6 +44,7 @@ import com.esmohamed609.personalfinance.core.navigation.navigateToTopLevel
  * new value back through [themeMode].
  * @param walletsContent the Wallets tab; when null a placeholder is shown (used by shell tests that
  * run without a database).
+ * @param homeContent the Home dashboard, given a way to switch tabs; when null a placeholder is shown.
  * @param activityContent the Activity tab (income for now), given a way to switch tabs; when null a
  * placeholder is shown.
  * @param reportsContent the Reports tab, given a way to open the Budget Dashboard; when null a
@@ -58,6 +59,7 @@ fun FinanceApp(
     navController: NavHostController = rememberNavController(),
     walletsContent: (@Composable () -> Unit)? = null,
     activityContent: (@Composable (openTab: (TopLevelDestination) -> Unit) -> Unit)? = null,
+    homeContent: (@Composable (openTab: (TopLevelDestination) -> Unit) -> Unit)? = null,
     reportsContent: (@Composable (openBudgets: () -> Unit) -> Unit)? = null,
     budgetsContent: (@Composable () -> Unit)? = null,
 ) {
@@ -67,6 +69,7 @@ fun FinanceApp(
             onThemeModeChange = onThemeModeChange,
             walletsContent = walletsContent,
             activityContent = activityContent,
+            homeContent = homeContent,
             reportsContent = reportsContent,
             budgetsContent = budgetsContent,
             navController = navController,
@@ -83,6 +86,7 @@ private fun FinanceAppShell(
     navController: NavHostController,
     walletsContent: (@Composable () -> Unit)?,
     activityContent: (@Composable (openTab: (TopLevelDestination) -> Unit) -> Unit)?,
+    homeContent: (@Composable (openTab: (TopLevelDestination) -> Unit) -> Unit)?,
     reportsContent: (@Composable (openBudgets: () -> Unit) -> Unit)?,
     budgetsContent: (@Composable () -> Unit)?,
     modifier: Modifier = Modifier,
@@ -158,6 +162,10 @@ private fun FinanceAppShell(
             TopLevelDestination.entries.forEach { destination ->
                 composable(destination.route) {
                     when {
+                        destination == TopLevelDestination.HOME && homeContent != null ->
+                            TabContent(destination) {
+                                homeContent { tab -> navController.navigateToTopLevel(tab) }
+                            }
                         destination == TopLevelDestination.WALLETS && walletsContent != null ->
                             TabContent(destination) { walletsContent() }
                         destination == TopLevelDestination.ACTIVITY && activityContent != null ->

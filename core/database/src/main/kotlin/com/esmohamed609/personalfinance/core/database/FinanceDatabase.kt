@@ -31,7 +31,7 @@ import com.esmohamed609.personalfinance.core.database.income.seedDefaultIncomeCa
  * - 1: accounts.
  * - 2: income_categories and incomes (additive, auto-migrated).
  * - 3: expense_categories and expenses (additive, auto-migrated).
- * - 4: budgets (additive, auto-migrated). Renumber to the next free version when merging.
+ * - 4: budgets (additive, auto-migrated).
  */
 @Database(
     entities = [

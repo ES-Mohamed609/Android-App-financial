@@ -72,6 +72,38 @@ Income is the first record type that references an account. It lives in the Acti
 Removing a custom source that has income archives it: it disappears from the form but stays on past income and in filters. Built-in sources can't be removed or renamed.
 
 
+## Expenses and the Activity list
+
+Expenses mirror income and share its rules (positive `Long` minor units in the account's currency, no future dates, archive-only accounts and categories once used, exact-record Undo).
+
+- `core:model` — `Expense` (with `Necessity`: ESSENTIAL or OPTIONAL, and an optional `receiptUri`), `ExpenseCategory` with the built-in `DefaultExpenseCategory` set (Food, Transportation, Shopping, Bills, Education, Entertainment, Health, Family, Subscriptions, Other; each suggests a necessity). `core.model.transaction` holds the combined list types: `TransactionKind` (INCOME, EXPENSE, TRANSFER, SAVINGS), `TransactionItem`, `TransactionFilter` and `SpendingSummary`.
+- `core:domain` — `ExpenseRepository`, `ReceiptStore` and `ExpenseUseCases` (validated save, delete/restore, custom categories, receipt import). `TransactionCalculator` merges income and expenses, filters them and computes the spending summary. **Only `TransactionKind.EXPENSE` counts as spending and only `INCOME` as earnings**, so transfers and savings movements can appear in the list without ever changing a total. `ObserveActivityUseCase` feeds the Activity tab.
+- `core:database` — `expense_categories` and `expenses` (`FinanceDatabase` v3, auto-migrated from v2). Both foreign keys use `RESTRICT`. Every row in `expenses` is real spending: transfers and savings live in their own tables. `AccountDao.observeAccountsWithBalance` subtracts each account's expenses in SQL.
+- `core:data` — `OfflineExpenseRepository` and `FileReceiptStore`, which copies a picked image into `files/receipts/` and stores its `file:` URI. `FinanceApplication` prunes receipt files no expense references on start, so replaced or discarded receipts don't pile up and Undo never loses a photo.
+- `feature:expense` — `ExpenseViewModel`, the full-screen expense form (amount, category, essential/optional, account with an overdraft warning, date, description, notes, receipt photo via the system photo picker), the category manager and `ExpenseOverlays`.
+- `feature:activity` — `ActivityViewModel` and the Activity tab: one list of income and expenses with search, type (all, expenses, essential, optional, income), date, category and account filters, the spending summary and a details sheet with Edit and Delete. It doesn't own any form: `app` hosts `IncomeOverlays` and `ExpenseOverlays` next to it and connects them through `ActivityActions`.
+
+Expenses may take an account below zero (cards and overdrafts exist); the form warns before saving instead of blocking.
+
+## Home dashboard
+
+The Home tab summarizes everything already recorded, for a calendar month or a custom date range.
+
+- `core:model` — `DashboardPeriod` (month or custom range, with `previous()` for comparisons), `DashboardEntry` (one movement of kind INCOME, EXPENSE or TRANSFER), `BudgetUsage`, `GoalProgress` and the `DashboardSummary` the screen renders.
+- `core:domain` — `DashboardCalculator` (pure, exact `Long` sums, half-up percentages) and `ObserveDashboardUseCase`, which combines account balances with every registered source for the selected period.
+- Extension points — each feature plugs in without the dashboard re-implementing its rules: a `DashboardEntrySource` per record type (income and expenses today; transfers next), a `BudgetUsageSource` and a `SavingsGoalsSource` (both `None` until those features exist). Register them in `AppContainer.dashboardUseCases`.
+- `core:datastore` — `PrivacySettingsStore` persists the hide-balances choice in the shared settings DataStore.
+- `feature:home` — `HomeViewModel` and the dashboard UI: animated counters that always settle on the exact value, animated cash-flow chart and progress bars, pull to refresh, and a two-column layout from 600dp.
+
+Rules the figures follow:
+
+1. Total balance = sum of active account balances in the primary currency (the one the Wallets totals list first). Currencies are never added together; other currencies are listed separately.
+2. Savings accounts are part of the total balance once. Total savings is that part, never added on top.
+3. Income and expenses come only from income and expense records. Transfers, including savings deposits and withdrawals, are neither.
+4. Savings rate = (income − expenses) / income, rounded half up; shown as "—" when there is no income.
+
+`DashboardDatabaseTest` (core:data) and `HomeDashboardDatabaseTest` (app) seed Room and compare the summary and the rendered screen with independent SQL sums.
+
 ## Budgets
 
 Monthly spending limits per expense category, built-in or custom. The Budget Dashboard is a full screen (`SecondaryDestination.BUDGETS`, route `budgets`) opened from a budget card on the Reports tab; Reports stays selected in the bottom bar while it is open.
@@ -81,6 +113,7 @@ Monthly spending limits per expense category, built-in or custom. The Budget Das
 - `core:database` — `budgets` table (auto-migrated). `BudgetDao.observeSpending` sums the `expenses` table per category and currency.
 - `core:data` — `OfflineBudgetRepository`.
 - `feature:budgets` — `BudgetViewModel`, the dashboard, editor sheet, delete dialog and `BudgetSummaryCard` for other screens.
+- Home reads the same numbers through `BudgetDashboardSource`, registered as the dashboard's `BudgetUsageSource` in `AppContainer`.
 
 Rules:
 
