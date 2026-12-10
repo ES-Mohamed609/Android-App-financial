@@ -7,6 +7,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -138,6 +139,42 @@ class MigrationTest {
             assertEquals(emptyList<Any>(), database.transferDao().getAll())
         } finally {
             database.close()
+        }
+    }
+
+    @Test
+    fun migrate4To5AddsRecurringTablesThatRejectDuplicateDates() = runTest {
+        helper.createDatabase(dbName, 4).use { db ->
+            db.execSQL(
+                """
+                INSERT INTO accounts (id, name, type, currency_code, opening_balance, created_at, icon, color, is_active, archived_at)
+                VALUES (3, 'Bank', 'BANK_ACCOUNT', 'EGP', 100000, 1700000000000, 'BANK', 4284572145, 1, NULL)
+                """.trimIndent(),
+            )
+        }
+
+        helper.runMigrationsAndValidate(dbName, 5, true).use { db ->
+            db.execSQL(
+                """
+                INSERT INTO recurring_rules (id, name, type, kind, amount, currency_code, account_id, category_id,
+                    frequency_unit, frequency_interval, start_date, end_date, next_execution_date, is_active, notes,
+                    created_at, updated_at)
+                VALUES (1, 'Salary', 'INCOME', 'SALARY', 500000, 'EGP', 3, 1, 'MONTH', 1, 20000, NULL, 20000, 1, '',
+                    1700000000000, 1700000000000)
+                """.trimIndent(),
+            )
+            val insertOccurrence = """
+                INSERT INTO recurring_occurrences (rule_id, occurrence_date, status, type, amount, currency_code,
+                    transaction_id, idempotency_key, created_at, updated_at)
+                VALUES (1, 20000, 'POSTED', 'INCOME', 500000, 'EGP', 9, 'recurring:1:2024-10-04', 0, 0)
+            """.trimIndent()
+            db.execSQL(insertOccurrence)
+            // The same rule and date can never be stored twice.
+            assertTrue(runCatching { db.execSQL(insertOccurrence) }.isFailure)
+            db.query("SELECT COUNT(*) FROM recurring_occurrences").use { cursor ->
+                cursor.moveToFirst()
+                assertEquals(1, cursor.getInt(0))
+            }
         }
     }
 }
