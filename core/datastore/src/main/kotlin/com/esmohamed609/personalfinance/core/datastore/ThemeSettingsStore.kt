@@ -5,7 +5,6 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
-import androidx.datastore.preferences.preferencesDataStore
 import com.esmohamed609.personalfinance.core.model.ThemeMode
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -39,6 +38,3 @@ class ThemeSettingsStore(private val dataStore: DataStore<Preferences>) {
 
 private fun String?.toThemeMode(): ThemeMode =
     ThemeMode.entries.firstOrNull { it.name == this } ?: ThemeMode.SYSTEM
-
-// The delegate guarantees one DataStore instance per process for this file.
-private val Context.settingsDataStore: DataStore<Preferences> by preferencesDataStore(name = "settings")

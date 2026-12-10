@@ -4,8 +4,11 @@ import android.content.Context
 import com.esmohamed609.personalfinance.core.data.account.OfflineAccountRepository
 import com.esmohamed609.personalfinance.core.data.income.OfflineIncomeRepository
 import com.esmohamed609.personalfinance.core.database.FinanceDatabase
+import com.esmohamed609.personalfinance.core.datastore.PrivacySettingsStore
 import com.esmohamed609.personalfinance.core.domain.account.AccountHistoryChecker
 import com.esmohamed609.personalfinance.core.domain.account.AccountUseCases
+import com.esmohamed609.personalfinance.core.domain.dashboard.DashboardUseCases
+import com.esmohamed609.personalfinance.core.domain.dashboard.IncomeDashboardSource
 import com.esmohamed609.personalfinance.core.domain.income.IncomeAccountHistorySource
 import com.esmohamed609.personalfinance.core.domain.income.IncomeUseCases
 
@@ -35,4 +38,17 @@ class AppContainer(context: Context) {
     val incomeUseCases: IncomeUseCases by lazy {
         IncomeUseCases.create(incomeRepository, accountRepository)
     }
+
+    /**
+     * The Home dashboard reads every feature's records through these sources. Expenses and
+     * transfers add a DashboardEntrySource here; budgets and goals replace the None sources.
+     */
+    val dashboardUseCases: DashboardUseCases by lazy {
+        DashboardUseCases.create(
+            accountRepository = accountRepository,
+            entrySources = listOf(IncomeDashboardSource(incomeRepository)),
+        )
+    }
+
+    val privacySettings: PrivacySettingsStore by lazy { PrivacySettingsStore.create(context) }
 }

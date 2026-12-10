@@ -11,6 +11,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.esmohamed609.personalfinance.core.datastore.ThemeSettingsStore
 import com.esmohamed609.personalfinance.core.model.ThemeMode
 import com.esmohamed609.personalfinance.core.navigation.TopLevelDestination
+import com.esmohamed609.personalfinance.feature.home.HomeRoute
+import com.esmohamed609.personalfinance.feature.home.HomeViewModel
 import com.esmohamed609.personalfinance.feature.income.IncomeRoute
 import com.esmohamed609.personalfinance.feature.income.IncomeViewModel
 import com.esmohamed609.personalfinance.feature.wallets.WalletsRoute
@@ -35,6 +37,19 @@ class MainActivity : ComponentActivity() {
                 themeMode = themeMode,
                 onThemeModeChange = { mode ->
                     lifecycleScope.launch { themeSettingsStore.setThemeMode(mode) }
+                },
+                homeContent = { openTab ->
+                    HomeRoute(
+                        viewModel = viewModel(
+                            factory = HomeViewModel.factory(
+                                dashboard = container.dashboardUseCases,
+                                hideBalances = container.privacySettings.hideBalances,
+                                setHideBalances = container.privacySettings::setHideBalances,
+                            ),
+                        ),
+                        onOpenWallets = { openTab(TopLevelDestination.WALLETS) },
+                        onOpenActivity = { openTab(TopLevelDestination.ACTIVITY) },
+                    )
                 },
                 walletsContent = {
                     WalletsRoute(
