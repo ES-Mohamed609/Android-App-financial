@@ -2,6 +2,7 @@ package com.esmohamed609.personalfinance.feature.goals
 
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -67,8 +68,8 @@ class GoalsScreenTest {
         composeRule.onNodeWithText("Total saved").assertIsDisplayed()
         composeRule.onNodeWithText("Emergency Fund").assertIsDisplayed()
         // 27,500 of 60,000. The card may sit below the summary on a small screen, so scroll to it first.
-        composeRule.onNodeWithTag(GoalsTestTags.LIST).performScrollToNode(hasText("46%"))
-        composeRule.onNodeWithText("46%").assertIsDisplayed()
+        composeRule.onNodeWithTag(GoalsTestTags.LIST).performScrollToNode(hasTestTag(GoalsTestTags.goal(1)))
+        composeRule.onNodeWithText("46%", useUnmergedTree = true).assertIsDisplayed()
         composeRule.onNodeWithTag(GoalsTestTags.LIST).performScrollToNode(hasText("Completed"))
         composeRule.onNodeWithTag(GoalsTestTags.LIST).performScrollToNode(hasText("Personal Savings"))
         composeRule.onNodeWithText("Personal Savings").performClick()
