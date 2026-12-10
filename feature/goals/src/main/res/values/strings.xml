@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- List -->
+    <string name="goals_add">New goal</string>
+    <string name="goals_loading">Loading your goals…</string>
+    <string name="goals_error_title">Couldn\'t load your goals</string>
+    <string name="goals_error_message">Something went wrong while reading your savings. Your data is safe on this device.</string>
+    <string name="goals_empty_title">Start saving towards something</string>
+    <string name="goals_empty_message">Create a goal like an Emergency Fund, a trip or a new laptop, then move money into it from your accounts.</string>
+    <string name="goals_empty_action">Create a goal</string>
+    <string name="goals_total_saved">Total saved</string>
+    <string name="goals_total_of_target">of %s</string>
+    <plurals name="goals_total_count">
+        <item quantity="one">Across %d goal</item>
+        <item quantity="other">Across %d goals</item>
+    </plurals>
+    <string name="goals_totals_note">Savings are part of your total wealth and are not included in Wallets, so nothing is counted twice.</string>
+    <string name="goals_section_active">In progress</string>
+    <string name="goals_section_completed">Completed</string>
+    <string name="goals_show_archived">Show archived (%d)</string>
+    <string name="goals_hide_archived">Hide archived</string>
+    <string name="goals_card_amounts">%1$s of %2$s</string>
+    <string name="goals_percent">%d%%</string>
+    <string name="goals_percent_description">%d percent saved</string>
+    <string name="goals_status_completed">Completed</string>
+    <string name="goals_status_archived">Archived</string>
+    <string name="goals_estimate_on">Est. %s</string>
+    <string name="goals_estimate_none">Make a deposit to see an estimate</string>
+    <string name="goals_behind_schedule">Behind schedule</string>
+    <string name="goals_due">Target %s</string>
+
+    <!-- Details -->
+    <string name="details_saved">Saved</string>
+    <string name="details_target">Target</string>
+    <string name="details_remaining">Remaining</string>
+    <string name="details_start_date">Started</string>
+    <string name="details_target_date">Target date</string>
+    <string name="details_no_target_date">No deadline</string>
+    <string name="details_estimate">Estimated completion</string>
+    <string name="details_estimate_reached">Reached</string>
+    <string name="details_estimate_none">Not enough data yet</string>
+    <string name="details_per_month">Needed per month</string>
+    <string name="details_deposit">Deposit</string>
+    <string name="details_withdraw">Withdraw</string>
+    <string name="details_history">History</string>
+    <string name="details_history_empty">No deposits or withdrawals yet.</string>
+    <string name="details_history_deposit">From %s</string>
+    <string name="details_history_withdrawal">To %s</string>
+    <string name="details_totals">Deposited %1$s · Withdrawn %2$s</string>
+    <string name="details_edit">Edit</string>
+    <string name="details_archive">Archive</string>
+    <string name="details_restore">Restore</string>
+    <string name="details_delete">Delete</string>
+    <string name="details_archived_note">This goal is archived. Its money stays saved and can still be withdrawn.</string>
+
+    <!-- Editor -->
+    <string name="editor_new_title">New goal</string>
+    <string name="editor_edit_title">Edit goal</string>
+    <string name="editor_name">Name</string>
+    <string name="editor_name_placeholder">Emergency Fund</string>
+    <string name="editor_target">Target amount</string>
+    <string name="editor_currency">Currency</string>
+    <string name="editor_currency_locked">The currency can\'t change after money has moved through this goal.</string>
+    <string name="editor_start_date">Start date</string>
+    <string name="editor_target_date">Target date (optional)</string>
+    <string name="editor_no_target_date">No deadline</string>
+    <string name="editor_clear_target_date">Remove target date</string>
+    <string name="editor_icon">Icon</string>
+    <string name="editor_color">Color</string>
+    <string name="editor_save">Save goal</string>
+    <string name="editor_create">Create goal</string>
+    <string name="editor_ok">OK</string>
+    <string name="editor_cancel">Cancel</string>
+    <string name="error_name_blank">Enter a name</string>
+    <string name="error_name_too_long">Use 40 characters or fewer</string>
+    <string name="error_name_duplicate">You already have a goal with this name</string>
+    <string name="error_amount_blank">Enter an amount</string>
+    <string name="error_amount_invalid">Enter a valid amount</string>
+    <string name="error_amount_not_positive">Enter an amount above zero</string>
+    <string name="error_amount_too_large">That amount is too large</string>
+    <string name="error_amount_decimals">Too many decimal places for this currency</string>
+    <string name="error_start_in_future">The start date can\'t be in the future</string>
+    <string name="error_target_before_start">The target date must be on or after the start date</string>
+
+    <!-- Deposit and withdraw -->
+    <string name="movement_deposit_title">Add to %s</string>
+    <string name="movement_withdraw_title">Withdraw from %s</string>
+    <string name="movement_from_account">From account</string>
+    <string name="movement_to_account">To account</string>
+    <string name="movement_no_accounts">No active %s accounts. Add one in Wallets to move money in or out of this goal.</string>
+    <string name="movement_open_wallets">Go to Wallets</string>
+    <string name="movement_amount">Amount</string>
+    <string name="movement_saved_available">Saved in this goal: %s</string>
+    <string name="movement_withdraw_all">Withdraw all</string>
+    <string name="movement_date">Date</string>
+    <string name="movement_note">Note (optional)</string>
+    <string name="movement_deposit_action">Deposit</string>
+    <string name="movement_withdraw_action">Withdraw</string>
+    <string name="movement_rule_note">This moves money between your account and the goal. It isn\'t an expense or income.</string>
+    <string name="error_account_missing">Choose an account</string>
+    <string name="error_account_archived">This account is archived</string>
+    <string name="error_currency_mismatch">The account must use the goal\'s currency</string>
+    <string name="error_date_in_future">The date can\'t be in the future</string>
+    <string name="error_note_too_long">Use 200 characters or fewer</string>
+    <string name="error_goal_archived">Restore this goal before adding money to it</string>
+    <string name="error_insufficient_funds">Not enough money in this account. Available: %s</string>
+    <string name="error_exceeds_saved">That\'s more than is saved. Saved: %s</string>
+
+    <!-- Dialogs -->
+    <string name="delete_title">Delete %s?</string>
+    <string name="delete_message">The goal will be removed. This can\'t be undone.</string>
+    <string name="delete_blocked_title">Archive %s instead?</string>
+    <string name="delete_blocked_message">Money has moved through this goal, so it can\'t be deleted without losing that history. Archiving hides it and keeps its money and history.</string>
+
+    <!-- Messages -->
+    <string name="message_created">%s created</string>
+    <string name="message_updated">%s updated</string>
+    <string name="message_archived">%s archived</string>
+    <string name="message_restored">%s restored</string>
+    <string name="message_deleted">%s deleted</string>
+    <string name="message_deposited">Added to %s</string>
+    <string name="message_withdrawn">Withdrawn from %s</string>
+    <string name="message_failed">Couldn\'t save. Nothing was moved; try again.</string>
+    <string name="message_undo">Undo</string>
+
+    <!-- Celebration -->
+    <string name="celebration_title">Goal reached!</string>
+    <string name="celebration_message">You saved everything for %s.</string>
+    <string name="celebration_dismiss">Awesome</string>
+
+    <!-- Icons -->
+    <string name="icon_savings">Savings</string>
+    <string name="icon_emergency">Emergency</string>
+    <string name="icon_travel">Travel</string>
+    <string name="icon_laptop">Laptop</string>
+    <string name="icon_investment">Investment</string>
+    <string name="icon_home">Home</string>
+    <string name="icon_car">Car</string>
+    <string name="icon_education">Education</string>
+    <string name="icon_gift">Gift</string>
+    <string name="icon_health">Health</string>
+    <string name="icon_wedding">Wedding</string>
+    <string name="icon_star">Other</string>
+</resources>

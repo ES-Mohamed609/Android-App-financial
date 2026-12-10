@@ -18,6 +18,8 @@ import com.esmohamed609.personalfinance.core.database.income.IncomeCategoryEntit
 import com.esmohamed609.personalfinance.core.database.income.IncomeDao
 import com.esmohamed609.personalfinance.core.database.income.IncomeEntity
 import com.esmohamed609.personalfinance.core.database.income.seedDefaultIncomeCategories
+import com.esmohamed609.personalfinance.core.database.savings.SavingsDao
+import com.esmohamed609.personalfinance.core.database.savings.SavingsGoalEntity
 import com.esmohamed609.personalfinance.core.database.transfer.TransferDao
 import com.esmohamed609.personalfinance.core.database.transfer.TransferEntity
 
@@ -32,6 +34,7 @@ import com.esmohamed609.personalfinance.core.database.transfer.TransferEntity
  * - 2: income_categories and incomes (additive, auto-migrated).
  * - 3: expense_categories and expenses (additive, auto-migrated).
  * - 4: transfers (additive, auto-migrated).
+ * - 5: savings_goals (additive, auto-migrated). Goal money is in SAVINGS_FUND accounts.
  */
 @Database(
     entities = [
@@ -41,13 +44,15 @@ import com.esmohamed609.personalfinance.core.database.transfer.TransferEntity
         ExpenseCategoryEntity::class,
         ExpenseEntity::class,
         TransferEntity::class,
+        SavingsGoalEntity::class,
     ],
-    version = 4,
+    version = 5,
     exportSchema = true,
     autoMigrations = [
         AutoMigration(from = 1, to = 2),
         AutoMigration(from = 2, to = 3),
         AutoMigration(from = 3, to = 4),
+        AutoMigration(from = 4, to = 5),
     ],
 )
 abstract class FinanceDatabase : RoomDatabase() {
@@ -62,6 +67,8 @@ abstract class FinanceDatabase : RoomDatabase() {
     abstract fun expenseCategoryDao(): ExpenseCategoryDao
 
     abstract fun transferDao(): TransferDao
+
+    abstract fun savingsDao(): SavingsDao
 
     companion object {
         const val NAME = "finance.db"

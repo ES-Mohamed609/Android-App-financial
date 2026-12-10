@@ -41,6 +41,7 @@ import com.esmohamed609.personalfinance.core.navigation.navigateToTopLevel
  * new value back through [themeMode].
  * @param walletsContent the Wallets tab; when null a placeholder is shown (used by shell tests that
  * run without a database).
+ * @param goalsContent the Goals tab, given a way to switch tabs; when null a placeholder is shown.
  * @param activityContent the Activity tab (income for now), given a way to switch tabs; when null a
  * placeholder is shown.
  */
@@ -52,6 +53,7 @@ fun FinanceApp(
     navController: NavHostController = rememberNavController(),
     walletsContent: (@Composable () -> Unit)? = null,
     activityContent: (@Composable (openTab: (TopLevelDestination) -> Unit) -> Unit)? = null,
+    goalsContent: (@Composable (openTab: (TopLevelDestination) -> Unit) -> Unit)? = null,
 ) {
     FinanceManagerTheme(darkTheme = themeMode.isDark()) {
         FinanceAppShell(
@@ -59,6 +61,7 @@ fun FinanceApp(
             onThemeModeChange = onThemeModeChange,
             walletsContent = walletsContent,
             activityContent = activityContent,
+            goalsContent = goalsContent,
             navController = navController,
             modifier = modifier,
         )
@@ -73,6 +76,7 @@ private fun FinanceAppShell(
     navController: NavHostController,
     walletsContent: (@Composable () -> Unit)?,
     activityContent: (@Composable (openTab: (TopLevelDestination) -> Unit) -> Unit)?,
+    goalsContent: (@Composable (openTab: (TopLevelDestination) -> Unit) -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
     val backStackEntry by navController.currentBackStackEntryAsState()
@@ -133,6 +137,10 @@ private fun FinanceAppShell(
                         destination == TopLevelDestination.ACTIVITY && activityContent != null ->
                             TabContent(destination) {
                                 activityContent { tab -> navController.navigateToTopLevel(tab) }
+                            }
+                        destination == TopLevelDestination.GOALS && goalsContent != null ->
+                            TabContent(destination) {
+                                goalsContent { tab -> navController.navigateToTopLevel(tab) }
                             }
                         else -> PlaceholderScreen(destination)
                     }

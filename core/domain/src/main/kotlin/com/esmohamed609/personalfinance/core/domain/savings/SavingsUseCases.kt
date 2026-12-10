@@ -3,9 +3,9 @@ package com.esmohamed609.personalfinance.core.domain.savings
 import com.esmohamed609.personalfinance.core.domain.TimeProvider
 import com.esmohamed609.personalfinance.core.domain.account.AccountRepository
 import com.esmohamed609.personalfinance.core.domain.transfer.TransferEngine
-import com.esmohamed609.personalfinance.core.domain.transfer.TransferPurpose
 import com.esmohamed609.personalfinance.core.domain.transfer.TransferRequest
 import com.esmohamed609.personalfinance.core.domain.transfer.TransferResult
+import com.esmohamed609.personalfinance.core.domain.transfer.TransferValidationError
 import com.esmohamed609.personalfinance.core.model.account.Account
 import com.esmohamed609.personalfinance.core.model.account.AccountColor
 import com.esmohamed609.personalfinance.core.model.account.AccountType
@@ -18,6 +18,8 @@ import com.esmohamed609.personalfinance.core.model.savings.SavingsGoalProgress
 import com.esmohamed609.personalfinance.core.model.savings.SavingsMovement
 import com.esmohamed609.personalfinance.core.model.savings.SavingsMovementType
 import com.esmohamed609.personalfinance.core.model.savings.SavingsOverview
+import com.esmohamed609.personalfinance.core.model.transfer.TransferPurpose
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
@@ -311,7 +313,7 @@ sealed interface SavingsMovementResult {
 
     data class Invalid(val errors: Set<SavingsMovementError>, val available: Long? = null) : SavingsMovementResult
     data object GoalNotFound : SavingsMovementResult
-    data class Failed(val cause: Throwable?) : SavingsMovementResult
+    data class Failed(val cause: Throwable) : SavingsMovementResult
 }
 
 /**
@@ -345,10 +347,6 @@ class MoveSavingsUseCase(
         val note = draft.note.trim()
         if (note.length > MAX_NOTE_LENGTH) errors += SavingsMovementError.NOTE_TOO_LONG
 
-        val before = repository.balanceOf(goal.id)
-        if (!isDeposit && amount is SavingsAmount.Result.Valid && amount.minorUnits > before) {
-            return SavingsMovementResult.Invalid(errors + SavingsMovementError.EXCEEDS_SAVED, available = before)
-        }
         if (errors.isNotEmpty() || amount !is SavingsAmount.Result.Valid || account == null) {
             return SavingsMovementResult.Invalid(errors)
         }
@@ -362,27 +360,73 @@ class MoveSavingsUseCase(
             idempotencyKey = draft.idempotencyKey,
             purpose = if (isDeposit) TransferPurpose.SAVINGS_DEPOSIT else TransferPurpose.SAVINGS_WITHDRAWAL,
         )
+        // Overdrafts (more than the account holds, or more than is saved) are left to the engine, which
+        // checks the idempotency key first, so a retry of a withdrawal that already went through still
+        // succeeds. The engine runs its own transaction: the money moves completely or not at all.
+        return execute(goal, request, repository.balanceOf(goal.id), isDeposit)
+    }
+
+    private suspend fun execute(
+        goal: SavingsGoal,
+        request: TransferRequest,
+        before: Long,
+        isDeposit: Boolean,
+    ): SavingsMovementResult {
         val transferId = when (val result = transfers.execute(request)) {
             is TransferResult.Executed -> result.transfer.id
             // Same key seen before: the money already moved once. Report success, move nothing.
-            is TransferResult.Duplicate -> result.existing.id
+            is TransferResult.Duplicate -> return SavingsMovementResult.Done(
+                transferId = result.existing.id,
+                balanceAfter = repository.balanceOf(goal.id),
+                justCompleted = false,
+            )
             is TransferResult.InsufficientFunds -> return SavingsMovementResult.Invalid(
                 setOf(if (isDeposit) SavingsMovementError.INSUFFICIENT_FUNDS else SavingsMovementError.EXCEEDS_SAVED),
                 available = result.available,
             )
-            is TransferResult.Invalid -> return SavingsMovementResult.Failed(IllegalStateException(result.errors.toString()))
+            is TransferResult.Invalid -> return SavingsMovementResult.Invalid(result.errors.map { it.toMovementError() }.toSet())
             is TransferResult.Failed -> return SavingsMovementResult.Failed(result.cause)
+            is TransferResult.Deleted, TransferResult.NotFound ->
+                return SavingsMovementResult.Failed(IllegalStateException("Unexpected transfer result $result"))
         }
 
         val after = repository.balanceOf(goal.id)
+        // The stored status is a cache of "balance >= target". Saving it can't undo the money that
+        // already moved, and if it fails the next read or movement settles it again.
         val settled = SavingsCalculator.settle(goal, after, clock.now())
-        if (settled != goal) repository.updateGoal(settled)
+        if (settled != goal) {
+            try {
+                repository.updateGoal(settled)
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                // Reconciled by ObserveSavingsOverviewUseCase and the next movement.
+            }
+        }
         return SavingsMovementResult.Done(
             transferId = transferId,
             balanceAfter = after,
             justCompleted = goal.status != GoalStatus.ARCHIVED &&
                 SavingsCalculator.crossesTarget(before, after, goal.targetAmount),
         )
+    }
+
+    /** The engine re-checks everything; map what it can still reject to the form's errors. */
+    private fun TransferValidationError.toMovementError() = when (this) {
+        TransferValidationError.AMOUNT_BLANK -> SavingsMovementError.AMOUNT_BLANK
+        TransferValidationError.AMOUNT_INVALID -> SavingsMovementError.AMOUNT_INVALID
+        TransferValidationError.AMOUNT_NOT_POSITIVE -> SavingsMovementError.AMOUNT_NOT_POSITIVE
+        TransferValidationError.AMOUNT_TOO_LARGE -> SavingsMovementError.AMOUNT_TOO_LARGE
+        TransferValidationError.AMOUNT_TOO_MANY_DECIMALS -> SavingsMovementError.AMOUNT_TOO_MANY_DECIMALS
+        TransferValidationError.SOURCE_ARCHIVED, TransferValidationError.DESTINATION_ARCHIVED ->
+            SavingsMovementError.ACCOUNT_ARCHIVED
+        TransferValidationError.CURRENCY_MISMATCH -> SavingsMovementError.CURRENCY_MISMATCH
+        TransferValidationError.DATE_IN_FUTURE -> SavingsMovementError.DATE_IN_FUTURE
+        TransferValidationError.NOTES_TOO_LONG -> SavingsMovementError.NOTE_TOO_LONG
+        TransferValidationError.SOURCE_MISSING, TransferValidationError.DESTINATION_MISSING,
+        TransferValidationError.SAME_ACCOUNT, TransferValidationError.PURPOSE_MISMATCH,
+        TransferValidationError.IDEMPOTENCY_KEY_INVALID,
+        -> SavingsMovementError.ACCOUNT_MISSING
     }
 
     private fun SavingsValidationError.toMovementError() = when (this) {

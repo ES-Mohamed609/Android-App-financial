@@ -6,7 +6,7 @@ import com.esmohamed609.personalfinance.core.domain.account.AccountHistoryChecke
 import com.esmohamed609.personalfinance.core.domain.account.AccountUseCases
 import com.esmohamed609.personalfinance.core.domain.account.AccountValidationError
 import com.esmohamed609.personalfinance.core.domain.account.SaveAccountResult
-import com.esmohamed609.personalfinance.core.domain.transfer.TransferPurpose
+import com.esmohamed609.personalfinance.core.model.transfer.TransferPurpose
 import com.esmohamed609.personalfinance.core.model.account.Account
 import com.esmohamed609.personalfinance.core.model.account.AccountColor
 import com.esmohamed609.personalfinance.core.model.account.AccountType
@@ -28,11 +28,11 @@ class SavingsUseCasesTest {
 
     private val now = Instant.parse("2026-12-10T10:00:00Z")
     private val today = LocalDate.of(2026, 12, 10)
-    private val ledger = FakeSavingsLedger()
+    private val ledger = FakeSavingsLedger(TimeProvider { now })
     private val savings = SavingsUseCases.create(
         savingsRepository = ledger,
         accountRepository = ledger.accounts,
-        transferEngine = ledger,
+        transferEngine = ledger.engine,
         timeProvider = TimeProvider { now },
         zone = { ZoneOffset.UTC },
     )
@@ -211,10 +211,10 @@ class SavingsUseCasesTest {
         assertEquals(50_000L - 12_550, ledger.balance(cash))
         assertEquals(12_550L, ledger.balance(fundOf(id)))
 
-        val row = ledger.transfers.value.single()
+        val row = ledger.transfers.single()
         assertEquals(TransferPurpose.SAVINGS_DEPOSIT, row.purpose)
-        assertEquals(cash, row.from)
-        assertEquals(fundOf(id), row.to)
+        assertEquals(cash, row.fromAccountId)
+        assertEquals(fundOf(id), row.toAccountId)
     }
 
     @Test
@@ -226,7 +226,7 @@ class SavingsUseCasesTest {
         val result = withdraw(id, bank, "120") as SavingsMovementResult.Done
         assertEquals(18_000L, result.balanceAfter)
         assertEquals(12_000L, ledger.balance(bank))
-        assertEquals(TransferPurpose.SAVINGS_WITHDRAWAL, ledger.transfers.value.last().purpose)
+        assertEquals(TransferPurpose.SAVINGS_WITHDRAWAL, ledger.transfers.last().purpose)
     }
 
     @Test
@@ -260,7 +260,7 @@ class SavingsUseCasesTest {
         // Everything savings wrote is a transfer tagged as savings; nothing else exists to be summed
         // as income or expense, and plain transfers are never mistaken for savings.
         assertTrue(
-            ledger.transfers.value.all {
+            ledger.transfers.all {
                 it.purpose == TransferPurpose.SAVINGS_DEPOSIT || it.purpose == TransferPurpose.SAVINGS_WITHDRAWAL
             },
         )
@@ -287,7 +287,7 @@ class SavingsUseCasesTest {
         val result = withdraw(id, cash, "50.01") as SavingsMovementResult.Invalid
         assertEquals(setOf(SavingsMovementError.EXCEEDS_SAVED), result.errors)
         assertEquals(5_000L, result.available)
-        assertEquals(1, ledger.transfers.value.size)
+        assertEquals(1, ledger.transfers.size)
     }
 
     @Test
@@ -297,7 +297,7 @@ class SavingsUseCasesTest {
         val result = deposit(id, cash, "10.01") as SavingsMovementResult.Invalid
         assertEquals(setOf(SavingsMovementError.INSUFFICIENT_FUNDS), result.errors)
         assertEquals(1_000L, result.available)
-        assertTrue(ledger.transfers.value.isEmpty())
+        assertTrue(ledger.transfers.isEmpty())
         assertEquals(1_000L, ledger.balance(cash))
     }
 
@@ -308,7 +308,7 @@ class SavingsUseCasesTest {
         val first = deposit(id, cash, "100", key = "form-1") as SavingsMovementResult.Done
         val second = deposit(id, cash, "100", key = "form-1") as SavingsMovementResult.Done
         assertEquals(first.transferId, second.transferId)
-        assertEquals(1, ledger.transfers.value.size)
+        assertEquals(1, ledger.transfers.size)
         assertEquals(10_000L, ledger.balanceOf(id))
         assertEquals(90_000L, ledger.balance(cash))
     }
@@ -317,11 +317,74 @@ class SavingsUseCasesTest {
     fun failedTransferChangesNothing() = runTest {
         val cash = account("Cash", 100_000)
         val id = goal(target = "10")
-        ledger.failNext = IllegalStateException("disk full")
+        ledger.ledger.failOnInsert = true
         assertTrue(deposit(id, cash, "10") is SavingsMovementResult.Failed)
+        ledger.ledger.failOnInsert = false
         assertEquals(0L, ledger.balanceOf(id))
         assertEquals(100_000L, ledger.balance(cash))
+        assertTrue(ledger.transfers.isEmpty())
         assertEquals(GoalStatus.ACTIVE, ledger.getGoal(id)!!.status)
+    }
+
+    @Test
+    fun aFailedStatusSaveNeverHidesMoneyThatMoved() = runTest {
+        val cash = account("Cash", 100_000)
+        val id = goal(target = "10")
+        // The deposit reaches the target, but saving the COMPLETED status fails.
+        ledger.failNextGoalUpdate = true
+        val result = deposit(id, cash, "10") as SavingsMovementResult.Done
+        assertTrue(result.justCompleted)
+        assertEquals(1, ledger.transfers.size)
+        assertEquals(GoalStatus.ACTIVE, ledger.getGoal(id)!!.status)
+
+        // Reads settle the status from the balance, so the user still sees it completed...
+        assertEquals(listOf(id), savings.observeOverview().first().completedGoals.map { it.goal.id })
+        // ...and the next movement stores it.
+        deposit(id, cash, "1")
+        assertEquals(GoalStatus.COMPLETED, ledger.getGoal(id)!!.status)
+    }
+
+    @Test
+    fun retryingAWithdrawAllThatAlreadyWentThroughStillSucceeds() = runTest {
+        val cash = account("Cash", 100_000)
+        val id = goal()
+        deposit(id, cash, "40")
+        assertTrue(withdraw(id, cash, "40", key = "w") is SavingsMovementResult.Done)
+        // The goal is empty now, but the same key is recognised before any balance check.
+        assertTrue(withdraw(id, cash, "40", key = "w") is SavingsMovementResult.Done)
+        assertEquals(2, ledger.transfers.size)
+        assertEquals(100_000L, ledger.balance(cash))
+    }
+
+    @Test
+    fun theEngineRefusesPlainTransfersIntoOrOutOfAGoalFund() = runTest {
+        val cash = account("Cash", 100_000)
+        val id = goal()
+        val fund = fundOf(id)
+        val plainIn = ledger.engine.execute(
+            com.esmohamed609.personalfinance.core.domain.transfer.TransferRequest(cash, fund, 100, today, idempotencyKey = "p1"),
+        )
+        assertEquals(
+            com.esmohamed609.personalfinance.core.domain.transfer.TransferResult.Invalid(
+                setOf(com.esmohamed609.personalfinance.core.domain.transfer.TransferValidationError.PURPOSE_MISMATCH),
+            ),
+            plainIn,
+        )
+        // A "deposit" that doesn't end in a fund, or a "withdrawal" that doesn't start from one.
+        val other = account("Bank", 0)
+        val fakeDeposit = ledger.engine.execute(
+            com.esmohamed609.personalfinance.core.domain.transfer.TransferRequest(
+                cash, other, 100, today, idempotencyKey = "p2", purpose = TransferPurpose.SAVINGS_DEPOSIT,
+            ),
+        )
+        assertTrue(fakeDeposit is com.esmohamed609.personalfinance.core.domain.transfer.TransferResult.Invalid)
+        val fakeWithdrawal = ledger.engine.execute(
+            com.esmohamed609.personalfinance.core.domain.transfer.TransferRequest(
+                cash, fund, 100, today, idempotencyKey = "p3", purpose = TransferPurpose.SAVINGS_WITHDRAWAL,
+            ),
+        )
+        assertTrue(fakeWithdrawal is com.esmohamed609.personalfinance.core.domain.transfer.TransferResult.Invalid)
+        assertTrue(ledger.transfers.isEmpty())
     }
 
     @Test
@@ -353,7 +416,7 @@ class SavingsUseCasesTest {
             (deposit(id, fundOf(other), "1") as SavingsMovementResult.Invalid).errors,
         )
         assertEquals(SavingsMovementResult.GoalNotFound, deposit(999, cash, "1"))
-        assertTrue(ledger.transfers.value.isEmpty())
+        assertTrue(ledger.transfers.isEmpty())
     }
 
     @Test

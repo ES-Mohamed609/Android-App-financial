@@ -140,4 +140,39 @@ class MigrationTest {
             database.close()
         }
     }
+
+    @Test
+    fun migrate4To5KeepsEveryBalanceAndAddsAnEmptyGoalsTable() = runTest {
+        helper.createDatabase(dbName, 4).use { db ->
+            db.execSQL(
+                """
+                INSERT INTO accounts (id, name, type, currency_code, opening_balance, created_at, icon, color, is_active, archived_at)
+                VALUES (3, 'Bank', 'BANK_ACCOUNT', 'EGP', 100000, 1700000000000, 'BANK', 4284572145, 1, NULL),
+                       (4, 'Cash', 'CASH', 'EGP', 0, 1700000000000, 'CASH', 4279286145, 1, NULL)
+                """.trimIndent(),
+            )
+            db.execSQL(
+                """
+                INSERT INTO transfers (id, from_account_id, to_account_id, amount, currency_code, date, notes, purpose, idempotency_key, created_at, updated_at)
+                VALUES (1, 3, 4, 25000, 'EGP', 20000, '', 'TRANSFER', 'k1', 1700000000000, 1700000000000)
+                """.trimIndent(),
+            )
+        }
+
+        // Validates the migrated schema against the version 5 export.
+        helper.runMigrationsAndValidate(dbName, 5, true).close()
+
+        val database = Room.databaseBuilder(
+            ApplicationProvider.getApplicationContext(),
+            FinanceDatabase::class.java,
+            dbName,
+        ).addCallback(FinanceDatabase.SeedCallback).allowMainThreadQueries().build()
+        try {
+            assertEquals(75000L, database.accountDao().balanceOf(3))
+            assertEquals(25000L, database.accountDao().balanceOf(4))
+            assertEquals(emptyList<Any>(), database.savingsDao().getGoals())
+        } finally {
+            database.close()
+        }
+    }
 }

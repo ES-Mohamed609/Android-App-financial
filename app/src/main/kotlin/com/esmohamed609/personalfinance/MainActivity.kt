@@ -11,6 +11,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.esmohamed609.personalfinance.core.datastore.ThemeSettingsStore
 import com.esmohamed609.personalfinance.core.model.ThemeMode
 import com.esmohamed609.personalfinance.core.navigation.TopLevelDestination
+import com.esmohamed609.personalfinance.feature.goals.GoalsRoute
+import com.esmohamed609.personalfinance.feature.goals.GoalsViewModel
 import com.esmohamed609.personalfinance.feature.income.IncomeRoute
 import com.esmohamed609.personalfinance.feature.income.IncomeViewModel
 import com.esmohamed609.personalfinance.feature.wallets.WalletsRoute
@@ -45,6 +47,14 @@ class MainActivity : ComponentActivity() {
                     IncomeRoute(
                         viewModel = viewModel(
                             factory = IncomeViewModel.factory(container.incomeUseCases, container.accountUseCases),
+                        ),
+                        onOpenWallets = { openTab(TopLevelDestination.WALLETS) },
+                    )
+                },
+                goalsContent = { openTab ->
+                    GoalsRoute(
+                        viewModel = viewModel(
+                            factory = GoalsViewModel.factory(container.savingsUseCases, container.accountUseCases),
                         ),
                         onOpenWallets = { openTab(TopLevelDestination.WALLETS) },
                     )

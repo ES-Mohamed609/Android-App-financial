@@ -5,6 +5,7 @@ import com.esmohamed609.personalfinance.core.domain.TransactionRunner
 import com.esmohamed609.personalfinance.core.domain.account.AccountBalances
 import com.esmohamed609.personalfinance.core.domain.account.AccountRepository
 import com.esmohamed609.personalfinance.core.model.account.Account
+import com.esmohamed609.personalfinance.core.model.account.AccountType
 import com.esmohamed609.personalfinance.core.model.transfer.Transfer
 import com.esmohamed609.personalfinance.core.model.transfer.TransferPurpose
 import kotlinx.coroutines.CancellationException
@@ -61,6 +62,13 @@ enum class TransferValidationError {
     DATE_IN_FUTURE,
     NOTES_TOO_LONG,
     IDEMPOTENCY_KEY_INVALID,
+
+    /**
+     * The accounts don't fit the purpose: a savings goal's fund account only takes part in
+     * [TransferPurpose.SAVINGS_DEPOSIT] (into the fund) and [TransferPurpose.SAVINGS_WITHDRAWAL] (out of
+     * it), always paired with a user account. See docs/financial-rules.md.
+     */
+    PURPOSE_MISMATCH,
 }
 
 /** Outcome of every [TransferEngine] operation. Nothing is written unless the result says so. */
@@ -119,7 +127,7 @@ class TransferEngine(
 
             val errors = mutableSetOf<TransferValidationError>()
             if (key.isEmpty() || key.length > MAX_KEY_LENGTH) errors += TransferValidationError.IDEMPOTENCY_KEY_INVALID
-            val checked = validate(request.fromAccountId, request.toAccountId, request.amount, request.date, request.notes, existing = null, errors)
+            val checked = validate(request.fromAccountId, request.toAccountId, request.amount, request.date, request.notes, request.purpose, existing = null, errors)
                 ?: return@guarded TransferResult.Invalid(errors)
             if (errors.isNotEmpty()) return@guarded TransferResult.Invalid(errors)
 
@@ -157,7 +165,7 @@ class TransferEngine(
     suspend fun edit(edit: TransferEdit): TransferResult = guarded {
         val existing = transfers.getTransfer(edit.id) ?: return@guarded TransferResult.NotFound
         val errors = mutableSetOf<TransferValidationError>()
-        val checked = validate(edit.fromAccountId, edit.toAccountId, edit.amount, edit.date, edit.notes, existing, errors)
+        val checked = validate(edit.fromAccountId, edit.toAccountId, edit.amount, edit.date, edit.notes, existing.purpose, existing, errors)
             ?: return@guarded TransferResult.Invalid(errors)
         if (errors.isNotEmpty()) return@guarded TransferResult.Invalid(errors)
 
@@ -229,6 +237,7 @@ class TransferEngine(
         amount: Long,
         date: LocalDate,
         notes: String,
+        purpose: TransferPurpose,
         existing: Transfer?,
         errors: MutableSet<TransferValidationError>,
     ): Checked? {
@@ -239,6 +248,7 @@ class TransferEngine(
         if (from != null && to != null) {
             if (from.id == to.id) errors += TransferValidationError.SAME_ACCOUNT
             if (from.currencyCode != to.currencyCode) errors += TransferValidationError.CURRENCY_MISMATCH
+            if (!purposeFits(purpose, from, to)) errors += TransferValidationError.PURPOSE_MISMATCH
         }
         // An account archived after the transfer was made may stay on it, but can't be newly chosen.
         val allowedArchived = setOfNotNull(existing?.fromAccountId, existing?.toAccountId)
@@ -255,6 +265,17 @@ class TransferEngine(
         if (cleanNotes.length > MAX_NOTES_LENGTH) errors += TransferValidationError.NOTES_TOO_LONG
 
         return if (from != null && to != null) Checked(from, to, amount, cleanNotes) else null
+    }
+
+    /** Savings money only moves between one user account and one goal fund, in the purpose's direction. */
+    private fun purposeFits(purpose: TransferPurpose, from: Account, to: Account): Boolean {
+        val fromFund = from.type == AccountType.SAVINGS_FUND
+        val toFund = to.type == AccountType.SAVINGS_FUND
+        return when (purpose) {
+            TransferPurpose.TRANSFER -> !fromFund && !toFund
+            TransferPurpose.SAVINGS_DEPOSIT -> !fromFund && toFund
+            TransferPurpose.SAVINGS_WITHDRAWAL -> fromFund && !toFund
+        }
     }
 
     /** Signed balance change per account for moving [amount] from [fromId] to [toId]. */
