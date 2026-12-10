@@ -2,12 +2,14 @@ package com.esmohamed609.personalfinance
 
 import android.content.Context
 import com.esmohamed609.personalfinance.core.data.account.OfflineAccountRepository
+import com.esmohamed609.personalfinance.core.data.budget.OfflineBudgetRepository
 import com.esmohamed609.personalfinance.core.data.expense.FileReceiptStore
 import com.esmohamed609.personalfinance.core.data.expense.OfflineExpenseRepository
 import com.esmohamed609.personalfinance.core.data.income.OfflineIncomeRepository
 import com.esmohamed609.personalfinance.core.database.FinanceDatabase
 import com.esmohamed609.personalfinance.core.domain.account.AccountHistoryChecker
 import com.esmohamed609.personalfinance.core.domain.account.AccountUseCases
+import com.esmohamed609.personalfinance.core.domain.budget.BudgetUseCases
 import com.esmohamed609.personalfinance.core.domain.expense.ExpenseAccountHistorySource
 import com.esmohamed609.personalfinance.core.domain.expense.ExpenseUseCases
 import com.esmohamed609.personalfinance.core.domain.expense.PruneReceiptsUseCase
@@ -64,4 +66,9 @@ class AppContainer(context: Context) {
 
     /** Removes receipt files that no expense uses any more. */
     val pruneReceipts: PruneReceiptsUseCase by lazy { PruneReceiptsUseCase(expenseRepository, receiptStore) }
+
+    /** Monthly category budgets, measured against persisted expenses only. */
+    val budgetUseCases: BudgetUseCases by lazy {
+        BudgetUseCases.create(OfflineBudgetRepository(database.budgetDao()))
+    }
 }

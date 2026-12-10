@@ -97,4 +97,39 @@ class MigrationTest {
             database.close()
         }
     }
+
+    @Test
+    fun migrate3To4KeepsExpensesAndAddsEmptyBudgets() = runTest {
+        helper.createDatabase(dbName, 3).use { db ->
+            db.execSQL(
+                """
+                INSERT INTO accounts (id, name, type, currency_code, opening_balance, created_at, icon, color, is_active, archived_at)
+                VALUES (3, 'Bank', 'BANK_ACCOUNT', 'EGP', 100000, 1700000000000, 'BANK', 4284572145, 1, NULL)
+                """.trimIndent(),
+            )
+            db.execSQL("INSERT INTO expense_categories (id, name, default_key, is_archived) VALUES (1, 'Food', 'FOOD', 0)")
+            db.execSQL(
+                """
+                INSERT INTO expenses (id, amount, currency_code, account_id, category_id, date, necessity, description, notes, receipt_uri, created_at, updated_at)
+                VALUES (9, 25000, 'EGP', 3, 1, 20432, 'ESSENTIAL', 'Groceries', '', NULL, 1700000000000, 1700000000000)
+                """.trimIndent(),
+            )
+        }
+
+        helper.runMigrationsAndValidate(dbName, 4, true).close()
+
+        val database = Room.databaseBuilder(
+            ApplicationProvider.getApplicationContext(),
+            FinanceDatabase::class.java,
+            dbName,
+        ).addCallback(FinanceDatabase.SeedCallback).allowMainThreadQueries().build()
+        try {
+            assertEquals(emptyList<Any>(), database.budgetDao().getBudgets(1))
+            val spending = database.budgetDao().observeSpending(20432, 20432).first().single()
+            assertEquals(25000L, spending.total)
+            assertEquals(1L, spending.categoryId)
+        } finally {
+            database.close()
+        }
+    }
 }
