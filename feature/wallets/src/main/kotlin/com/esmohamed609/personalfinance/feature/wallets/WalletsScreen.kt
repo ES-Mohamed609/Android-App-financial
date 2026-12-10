@@ -253,7 +253,7 @@ private fun AccountList(
         verticalArrangement = Arrangement.spacedBy(spacing.md),
     ) {
         item(key = "total") {
-            TotalBalanceCard(totals = overview.totals, activeCount = overview.activeAccounts.size)
+            TotalBalanceCard(totals = overview.totals)
         }
         item(key = "accounts_header") {
             SectionHeader(stringResource(R.string.wallets_section_accounts))
@@ -288,7 +288,7 @@ private fun AccountList(
 }
 
 @Composable
-private fun TotalBalanceCard(totals: List<CurrencyTotal>, activeCount: Int) {
+private fun TotalBalanceCard(totals: List<CurrencyTotal>) {
     val spacing = FinanceTheme.spacing
     FinanceCard(
         style = FinanceCardStyle.Highlighted,
@@ -311,7 +311,7 @@ private fun TotalBalanceCard(totals: List<CurrencyTotal>, activeCount: Int) {
                 overflow = TextOverflow.Ellipsis,
             )
             Text(
-                pluralStringResource(R.plurals.wallets_active_accounts, activeCount, activeCount),
+                pluralStringResource(R.plurals.wallets_active_accounts, primary.accountCount, primary.accountCount),
                 style = MaterialTheme.typography.bodyMedium,
             )
         }

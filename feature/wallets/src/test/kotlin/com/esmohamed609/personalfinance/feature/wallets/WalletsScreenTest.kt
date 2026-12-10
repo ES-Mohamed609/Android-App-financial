@@ -15,8 +15,10 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.robolectric.annotation.Config
 
 @RunWith(AndroidJUnit4::class)
+@Config(qualifiers = "w411dp-h891dp")
 class WalletsScreenTest {
 
     @get:Rule
@@ -55,9 +57,14 @@ class WalletsScreenTest {
 
         composeRule.onNodeWithTag(WalletsTestTags.TOTAL).assertIsDisplayed()
         composeRule.onNodeWithText("Total balance").assertIsDisplayed()
+        // The EGP total covers the three EGP accounts; USD is listed separately.
         composeRule.onNodeWithText("Across 3 active accounts").assertIsDisplayed()
-        composeRule.onNodeWithText("Wallet").assertIsDisplayed()
-        composeRule.onNodeWithText("CIB Payroll").assertIsDisplayed()
+        composeRule.onNodeWithText("Other currencies").assertIsDisplayed()
+
+        listOf(1L to "Wallet", 2L to "CIB Payroll", 3L to "Vodafone Cash").forEach { (id, name) ->
+            composeRule.onNodeWithTag(WalletsTestTags.LIST).performScrollToNode(hasTestTag(WalletsTestTags.account(id)))
+            composeRule.onNodeWithText(name).assertIsDisplayed()
+        }
 
         composeRule.onNodeWithTag(WalletsTestTags.LIST)
             .performScrollToNode(hasTestTag(WalletsTestTags.account(4)))
