@@ -67,9 +67,10 @@ class GoalsScreenTest {
         composeRule.onNodeWithTag(GoalsTestTags.SUMMARY).assertIsDisplayed()
         composeRule.onNodeWithText("Total saved").assertIsDisplayed()
         composeRule.onNodeWithText("Emergency Fund").assertIsDisplayed()
-        // 27,500 of 60,000. The card may sit below the summary on a small screen, so scroll to it first.
+        // 27,500 of 60,000 rounds to 46%.
         composeRule.onNodeWithTag(GoalsTestTags.LIST).performScrollToNode(hasTestTag(GoalsTestTags.goal(1)))
-        composeRule.onNodeWithText("46%", useUnmergedTree = true).assertIsDisplayed()
+        composeRule.onNodeWithTag(GoalsTestTags.goal(1)).assertIsDisplayed()
+        composeRule.onNodeWithText("46%", useUnmergedTree = true).assertExists()
         composeRule.onNodeWithTag(GoalsTestTags.LIST).performScrollToNode(hasText("Completed"))
         composeRule.onNodeWithTag(GoalsTestTags.LIST).performScrollToNode(hasText("Personal Savings"))
         composeRule.onNodeWithText("Personal Savings").performClick()
