@@ -11,15 +11,20 @@ import kotlinx.coroutines.flow.Flow
 interface AccountDao {
 
     /**
-     * Every account with its current balance: the opening balance plus all of its income, summed in
-     * SQLite as 64-bit integers (exact minor units). Archived accounts keep their income in the sum.
-     * Expenses and transfers will subtract here once they exist.
+     * Every account with its current balance: the opening balance plus all of its income minus all
+     * of its expenses, summed in SQLite as 64-bit integers (exact minor units). Archived accounts
+     * keep their records in the sum. Transfers will add and subtract here once they exist.
      */
     @Query(
         """
         SELECT accounts.*,
-            accounts.opening_balance + COALESCE(
+            accounts.opening_balance
+            + COALESCE(
                 (SELECT SUM(incomes.amount) FROM incomes WHERE incomes.account_id = accounts.id),
+                0
+            )
+            - COALESCE(
+                (SELECT SUM(expenses.amount) FROM expenses WHERE expenses.account_id = accounts.id),
                 0
             ) AS current_balance
         FROM accounts

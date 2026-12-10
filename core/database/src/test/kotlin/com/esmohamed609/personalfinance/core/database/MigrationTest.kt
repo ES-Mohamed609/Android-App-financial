@@ -12,7 +12,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
-/** Upgrading must keep every account and add the income tables with the built-in categories. */
+/** Upgrading must keep every record and add the new tables with their built-in categories. */
 @RunWith(RobolectricTestRunner::class)
 class MigrationTest {
 
@@ -52,6 +52,47 @@ class MigrationTest {
                 listOf("SALARY", "FREELANCING", "TEACHING", "PROJECTS", "GIFTS", "OTHER_INCOME"),
                 database.incomeCategoryDao().getCategories().map { it.defaultKey },
             )
+        } finally {
+            database.close()
+        }
+    }
+
+    @Test
+    fun migrate2To3KeepsIncomeAndSeedsExpenseCategories() = runTest {
+        helper.createDatabase(dbName, 2).use { db ->
+            db.execSQL(
+                """
+                INSERT INTO accounts (id, name, type, currency_code, opening_balance, created_at, icon, color, is_active, archived_at)
+                VALUES (3, 'Bank', 'BANK_ACCOUNT', 'EGP', 100000, 1700000000000, 'BANK', 4284572145, 1, NULL)
+                """.trimIndent(),
+            )
+            db.execSQL("INSERT INTO income_categories (id, name, default_key, is_archived) VALUES (1, 'Salary', 'SALARY', 0)")
+            db.execSQL(
+                """
+                INSERT INTO incomes (id, amount, currency_code, account_id, category_id, date, description, notes, created_at, updated_at)
+                VALUES (5, 50000, 'EGP', 3, 1, 20000, 'Pay', '', 1700000000000, 1700000000000)
+                """.trimIndent(),
+            )
+        }
+
+        helper.runMigrationsAndValidate(dbName, 3, true).close()
+
+        val database = Room.databaseBuilder(
+            ApplicationProvider.getApplicationContext(),
+            FinanceDatabase::class.java,
+            dbName,
+        ).addCallback(FinanceDatabase.SeedCallback).allowMainThreadQueries().build()
+        try {
+            assertEquals(50000L, database.incomeDao().getIncome(5)!!.amount)
+            assertEquals(150000L, database.accountDao().observeAccountsWithBalance().first().single().currentBalance)
+            assertEquals(
+                listOf(
+                    "FOOD", "TRANSPORTATION", "SHOPPING", "BILLS", "EDUCATION",
+                    "ENTERTAINMENT", "HEALTH", "FAMILY", "SUBSCRIPTIONS", "OTHER",
+                ),
+                database.expenseCategoryDao().getCategories().map { it.defaultKey },
+            )
+            assertEquals(0, database.expenseDao().countForAccount(3))
         } finally {
             database.close()
         }
