@@ -103,12 +103,16 @@ object ReportsTestTags {
 /**
  * Financial analytics for the selected period. Fits inside a parent Scaffold that supplies the top
  * bar.
+ *
+ * @param headerContent optional card shown under net worth, such as another feature's summary that
+ * links to its own screen.
  */
 @Composable
 fun ReportsRoute(
     viewModel: ReportsViewModel,
     onOpenWallets: () -> Unit,
     modifier: Modifier = Modifier,
+    headerContent: (@Composable () -> Unit)? = null,
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val selection by viewModel.selection.collectAsStateWithLifecycle()
@@ -123,6 +127,7 @@ fun ReportsRoute(
         onOpenWallets = onOpenWallets,
         onRetry = viewModel::retry,
         modifier = modifier,
+        headerContent = headerContent,
     )
 
     if (showCustomRange) {
@@ -148,6 +153,7 @@ fun ReportsScreen(
     onRetry: () -> Unit,
     modifier: Modifier = Modifier,
     listState: LazyListState = rememberLazyListState(),
+    headerContent: (@Composable () -> Unit)? = null,
 ) {
     when (uiState) {
         ReportsUiState.Loading -> LoadingState(
@@ -178,6 +184,7 @@ fun ReportsScreen(
                 onNextPeriod = onNextPeriod,
                 onSelectCurrency = onSelectCurrency,
                 listState = listState,
+                headerContent = headerContent,
                 modifier = modifier,
             )
         }
@@ -192,6 +199,7 @@ private fun ReportContent(
     onNextPeriod: () -> Unit,
     onSelectCurrency: (String) -> Unit,
     listState: LazyListState,
+    headerContent: (@Composable () -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
     val report = state.report
@@ -216,6 +224,9 @@ private fun ReportContent(
             item(key = "currency") { CurrencyPicker(report, onSelectCurrency) }
         }
         item(key = "net_worth") { NetWorthCard(report) }
+        if (headerContent != null) {
+            item(key = "header") { headerContent() }
+        }
         if (!report.hasActivity) {
             item(key = "no_activity") {
                 FinanceCard(style = FinanceCardStyle.Outlined) {
