@@ -13,6 +13,8 @@ import com.esmohamed609.personalfinance.core.model.ThemeMode
 import com.esmohamed609.personalfinance.core.navigation.TopLevelDestination
 import com.esmohamed609.personalfinance.feature.income.IncomeRoute
 import com.esmohamed609.personalfinance.feature.income.IncomeViewModel
+import com.esmohamed609.personalfinance.feature.reports.ReportsRoute
+import com.esmohamed609.personalfinance.feature.reports.ReportsViewModel
 import com.esmohamed609.personalfinance.feature.wallets.WalletsRoute
 import com.esmohamed609.personalfinance.feature.wallets.WalletsViewModel
 import com.esmohamed609.personalfinance.ui.FinanceApp
@@ -46,6 +48,12 @@ class MainActivity : ComponentActivity() {
                         viewModel = viewModel(
                             factory = IncomeViewModel.factory(container.incomeUseCases, container.accountUseCases),
                         ),
+                        onOpenWallets = { openTab(TopLevelDestination.WALLETS) },
+                    )
+                },
+                reportsContent = { openTab ->
+                    ReportsRoute(
+                        viewModel = viewModel(factory = ReportsViewModel.factory(container.analyticsUseCases)),
                         onOpenWallets = { openTab(TopLevelDestination.WALLETS) },
                     )
                 },
