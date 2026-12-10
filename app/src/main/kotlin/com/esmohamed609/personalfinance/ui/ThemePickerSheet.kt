@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.layout.Column
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
@@ -22,6 +23,7 @@ import com.esmohamed609.personalfinance.core.designsystem.theme.FinanceTheme
 import com.esmohamed609.personalfinance.core.model.ThemeMode
 
 /** Bottom sheet listing Light, Dark and System default. Picking one applies it right away. */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun ThemePickerSheet(
     selected: ThemeMode,
