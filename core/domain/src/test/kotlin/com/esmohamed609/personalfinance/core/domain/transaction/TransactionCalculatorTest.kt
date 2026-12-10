@@ -109,7 +109,7 @@ class TransactionCalculatorTest {
             expense(10_01, necessity = Necessity.ESSENTIAL),
             expense(20_02, category = bills, necessity = Necessity.ESSENTIAL),
             expense(5_00, category = fun_, necessity = Necessity.OPTIONAL),
-            expense(0_01, category = fun_, necessity = Necessity.OPTIONAL),
+            expense(1, category = fun_, necessity = Necessity.OPTIONAL),
         )
         val summary = TransactionCalculator.summarize(items, items, today)
 
