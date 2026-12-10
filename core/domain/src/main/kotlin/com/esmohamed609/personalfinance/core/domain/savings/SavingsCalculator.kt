@@ -82,9 +82,10 @@ object SavingsCalculator {
     fun progress(goal: SavingsGoal, currentAmount: Long, today: LocalDate): SavingsGoalProgress {
         val current = currentAmount.coerceAtLeast(0)
         val estimate = estimateCompletion(current, goal.targetAmount, goal.startDate, today)
-        val behind = goal.targetDate != null && current < goal.targetAmount && when (estimate) {
-            is CompletionEstimate.OnDate -> estimate.date.isAfter(goal.targetDate)
-            CompletionEstimate.NotEnoughData -> !goal.targetDate.isAfter(today)
+        val targetDate = goal.targetDate
+        val behind = targetDate != null && current < goal.targetAmount && when (estimate) {
+            is CompletionEstimate.OnDate -> estimate.date.isAfter(targetDate)
+            CompletionEstimate.NotEnoughData -> !targetDate.isAfter(today)
             CompletionEstimate.Reached -> false
         }
         return SavingsGoalProgress(
