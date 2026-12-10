@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- States -->
+    <string name="home_loading">Loading your dashboard…</string>
+    <string name="home_error_title">Couldn\'t load your dashboard</string>
+    <string name="home_error_message">Something went wrong while reading your data. Your data is safe on this device.</string>
+    <string name="home_no_accounts_title">Welcome! Add your first account</string>
+    <string name="home_no_accounts_message">Your balance, income, spending and savings appear here once you add a wallet, bank or mobile wallet.</string>
+    <string name="home_no_accounts_action">Go to Wallets</string>
+
+    <!-- Period -->
+    <string name="period_month">Monthly</string>
+    <string name="period_custom">Custom</string>
+    <string name="period_previous">Previous month</string>
+    <string name="period_next">Next month</string>
+    <string name="period_range_format">%1$s – %2$s</string>
+    <string name="period_pick_title">Choose dates</string>
+    <string name="period_apply">Apply</string>
+    <string name="period_cancel">Cancel</string>
+
+    <!-- Balance -->
+    <string name="balance_total">Total balance</string>
+    <string name="balance_hide">Hide balances</string>
+    <string name="balance_show">Show balances</string>
+    <string name="balance_hidden">••••••</string>
+    <string name="balance_in_savings">%s in savings</string>
+    <string name="balance_net_period">%s net this period</string>
+    <string name="balance_other_currencies">Also held: %s</string>
+
+    <!-- KPIs -->
+    <string name="kpi_income">Income</string>
+    <string name="kpi_expenses">Expenses</string>
+    <string name="kpi_savings">Total savings</string>
+    <string name="kpi_savings_rate">Savings rate</string>
+    <string name="kpi_change_up">↑ %d%% vs previous</string>
+    <string name="kpi_change_down">↓ %d%% vs previous</string>
+    <string name="kpi_change_flat">Same as previous</string>
+    <string name="kpi_no_comparison">No previous data</string>
+    <string name="kpi_savings_caption">Held in savings accounts</string>
+    <string name="kpi_rate_value">%d%%</string>
+    <string name="kpi_rate_none">—</string>
+    <string name="kpi_rate_caption_kept">of income kept</string>
+    <string name="kpi_rate_caption_none">No income this period</string>
+
+    <!-- Cash flow -->
+    <string name="cashflow_title">Cash flow</string>
+    <string name="cashflow_subtitle">Running totals for the period</string>
+    <string name="cashflow_empty">No income or expenses in this period yet.</string>
+    <string name="cashflow_description">Income %1$s and expenses %2$s in this period</string>
+
+    <!-- Budgets -->
+    <string name="budget_title">Monthly budget usage</string>
+    <string name="budget_used">%1$s of %2$s</string>
+    <string name="budget_percent">%d%% used</string>
+    <string name="budget_empty">No budgets for this month yet. Set budgets to track your spending limits here.</string>
+
+    <!-- Recent -->
+    <string name="recent_title">Recent transactions</string>
+    <string name="recent_empty">No transactions in this period.</string>
+    <string name="recent_see_all">See all</string>
+    <string name="recent_subtitle">%1$s · %2$s</string>
+
+    <!-- Accounts -->
+    <string name="accounts_title">Accounts</string>
+    <string name="accounts_manage">Manage</string>
+    <string name="accounts_share">%d%% of total</string>
+
+    <!-- Goals -->
+    <string name="goals_title">Savings goals</string>
+    <string name="goals_empty">No savings goals yet. Create a goal to see your progress here.</string>
+    <string name="goals_progress">%1$s of %2$s</string>
+    <string name="goals_percent">%d%%</string>
+    <string name="goals_by">By %s</string>
+</resources>

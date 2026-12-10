@@ -71,3 +71,22 @@ Income is the first record type that references an account. It lives in the Acti
 
 Removing a custom source that has income archives it: it disappears from the form but stays on past income and in filters. Built-in sources can't be removed or renamed.
 
+
+## Home dashboard
+
+The Home tab summarizes everything already recorded, for a calendar month or a custom date range.
+
+- `core:model` — `DashboardPeriod` (month or custom range, with `previous()` for comparisons), `DashboardEntry` (one movement of kind INCOME, EXPENSE or TRANSFER), `BudgetUsage`, `GoalProgress` and the `DashboardSummary` the screen renders.
+- `core:domain` — `DashboardCalculator` (pure, exact `Long` sums, half-up percentages) and `ObserveDashboardUseCase`, which combines account balances with every registered source for the selected period.
+- Extension points — each feature plugs in without the dashboard re-implementing its rules: a `DashboardEntrySource` per record type (income today; expenses and transfers next), a `BudgetUsageSource` and a `SavingsGoalsSource` (both `None` until those features exist). Register them in `AppContainer.dashboardUseCases`.
+- `core:datastore` — `PrivacySettingsStore` persists the hide-balances choice in the shared settings DataStore.
+- `feature:home` — `HomeViewModel` and the dashboard UI: animated counters that always settle on the exact value, animated cash-flow chart and progress bars, pull to refresh, and a two-column layout from 600dp.
+
+Rules the figures follow:
+
+1. Total balance = sum of active account balances in the primary currency (the one the Wallets totals list first). Currencies are never added together; other currencies are listed separately.
+2. Savings accounts are part of the total balance once. Total savings is that part, never added on top.
+3. Income and expenses come only from income and expense records. Transfers, including savings deposits and withdrawals, are neither.
+4. Savings rate = (income − expenses) / income, rounded half up; shown as "—" when there is no income.
+
+`DashboardDatabaseTest` (core:data) and `HomeDashboardDatabaseTest` (app) seed Room and compare the summary and the rendered screen with independent SQL sums.
