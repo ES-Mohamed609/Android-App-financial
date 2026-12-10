@@ -106,21 +106,6 @@ fun IncomeRoute(
     val categories by viewModel.categories.collectAsStateWithLifecycle()
     val accounts by viewModel.accountList.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
-    val context = LocalContext.current
-
-    LaunchedEffect(overlay.message) {
-        val message = overlay.message ?: return@LaunchedEffect
-        viewModel.messageShown()
-        val deleted = message.deleted
-        val result = snackbarHostState.showSnackbar(
-            message = context.getString(message.kind.textRes, message.name),
-            actionLabel = if (deleted != null) context.getString(R.string.message_undo) else null,
-            duration = SnackbarDuration.Short,
-        )
-        if (result == SnackbarResult.ActionPerformed && deleted != null) {
-            viewModel.undoDelete(deleted)
-        }
-    }
 
     IncomeScreen(
         uiState = uiState,
@@ -168,6 +153,37 @@ fun IncomeRoute(
             onConfirm = viewModel::setCustomRange,
             onDismissRequest = viewModel::closeCustomRange,
         )
+    }
+
+    IncomeOverlays(viewModel = viewModel, snackbarHostState = snackbarHostState)
+}
+
+/**
+ * The income form, source manager, delete confirmation and snackbar messages, without the list.
+ * Lets another screen, such as the combined Activity list, add, edit and delete income through
+ * [viewModel] ([IncomeViewModel.startCreate], [IncomeViewModel.startEdit],
+ * [IncomeViewModel.requestDeleteById]). Messages go to [snackbarHostState], which the caller shows.
+ */
+@Composable
+fun IncomeOverlays(viewModel: IncomeViewModel, snackbarHostState: SnackbarHostState) {
+    val overlay by viewModel.overlay.collectAsStateWithLifecycle()
+    val categories by viewModel.categories.collectAsStateWithLifecycle()
+    val accounts by viewModel.accountList.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    val today = viewModel.today()
+
+    LaunchedEffect(overlay.message) {
+        val message = overlay.message ?: return@LaunchedEffect
+        viewModel.messageShown()
+        val deleted = message.deleted
+        val result = snackbarHostState.showSnackbar(
+            message = context.getString(message.kind.textRes, message.name),
+            actionLabel = if (deleted != null) context.getString(R.string.message_undo) else null,
+            duration = SnackbarDuration.Short,
+        )
+        if (result == SnackbarResult.ActionPerformed && deleted != null) {
+            viewModel.undoDelete(deleted)
+        }
     }
 
     overlay.editor?.let { editor ->

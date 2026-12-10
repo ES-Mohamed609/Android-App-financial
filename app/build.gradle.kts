@@ -47,6 +47,8 @@ dependencies {
     implementation(project(":feature:income"))
     implementation(project(":feature:recurring"))
     implementation(project(":feature:transfers"))
+    implementation(project(":feature:expense"))
+    implementation(project(":feature:activity"))
 
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)
@@ -67,5 +69,6 @@ dependencies {
     testImplementation(libs.androidx.work.testing)
     testImplementation(libs.androidx.test.core)
     testImplementation(libs.kotlinx.coroutines.test)
+    testImplementation(project(":core:screenshot"))
     debugImplementation(libs.androidx.compose.ui.test.manifest)
 }

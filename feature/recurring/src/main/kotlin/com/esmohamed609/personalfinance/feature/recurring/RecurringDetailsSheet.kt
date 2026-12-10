@@ -17,6 +17,7 @@ import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Pause
 import androidx.compose.material.icons.outlined.PlayArrow
 import androidx.compose.material.icons.outlined.StopCircle
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -37,6 +38,7 @@ import com.esmohamed609.personalfinance.core.model.recurring.RecurringStatus
 import com.esmohamed609.personalfinance.core.model.recurring.RecurringType
 
 /** A rule's details, its actions and the history of every date it handled. */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun RecurringDetailsSheet(
     details: RecurringRuleDetails,
