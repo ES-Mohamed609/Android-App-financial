@@ -16,4 +16,21 @@ jobs:
           java-version: 17
       - uses: gradle/actions/setup-gradle@v4
       - name: Unit tests and debug build
-        run: ./gradlew --no-daemon testDebugUnitTest assembleDebug
+        # testDebugUnitTest covers Android modules; the pure Kotlin modules run their own `test` task.
+        run: ./gradlew --no-daemon testDebugUnitTest :core:model:test :core:domain:test assembleDebug
+      - name: Fail if the Room schema changed without being committed
+        run: |
+          git add -N core/database/schemas
+          git diff --exit-code -- core/database/schemas
+      - name: Upload test reports
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-reports
+          path: '**/build/reports/tests/'
+      - name: Upload Room schemas
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: room-schemas
+          path: core/database/schemas/

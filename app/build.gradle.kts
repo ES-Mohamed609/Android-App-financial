@@ -42,6 +42,8 @@ dependencies {
     implementation(project(":core:navigation"))
     implementation(project(":core:model"))
     implementation(project(":core:datastore"))
+    implementation(project(":core:data"))
+    implementation(project(":feature:wallets"))
 
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)
