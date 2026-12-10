@@ -8,7 +8,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -48,11 +51,11 @@ class ThemeSwitchingTest {
         composeRule.onNodeWithTag(AppTestTags.THEME_PICKER).assertIsDisplayed()
         composeRule.onNodeWithTag(AppTestTags.themeOption(ThemeMode.SYSTEM)).assertIsSelected()
 
-        composeRule.onNodeWithTag(AppTestTags.themeOption(ThemeMode.DARK)).performClick()
+        composeRule.selectThemeOption(ThemeMode.DARK)
         composeRule.onNodeWithTag(AppTestTags.themeOption(ThemeMode.DARK)).assertIsSelected()
         composeRule.onNodeWithTag(AppTestTags.themeOption(ThemeMode.SYSTEM)).assertIsNotSelected()
 
-        composeRule.onNodeWithTag(AppTestTags.themeOption(ThemeMode.LIGHT)).performClick()
+        composeRule.selectThemeOption(ThemeMode.LIGHT)
         composeRule.onNodeWithTag(AppTestTags.themeOption(ThemeMode.LIGHT)).assertIsSelected()
 
         assertEquals(listOf(ThemeMode.DARK, ThemeMode.LIGHT), saved)
@@ -110,5 +113,13 @@ class ThemeSwitchingTest {
         }
         composeRule.waitForIdle()
         return background
+    }
+
+    /**
+     * The picker is a ModalBottomSheet, which lives in its own window. Robolectric doesn't route injected
+     * touches into secondary windows, so trigger the row's click action through semantics instead.
+     */
+    private fun ComposeContentTestRule.selectThemeOption(mode: ThemeMode) {
+        onNodeWithTag(AppTestTags.themeOption(mode)).performSemanticsAction(SemanticsActions.OnClick)
     }
 }
