@@ -12,6 +12,7 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material.icons.outlined.ArrowDownward
 import androidx.compose.material.icons.outlined.ArrowUpward
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -41,6 +42,7 @@ import com.esmohamed609.personalfinance.core.model.savings.SavingsMovement
 import com.esmohamed609.personalfinance.core.model.savings.SavingsMovementType
 
 /** One goal's progress, schedule, actions and full deposit and withdrawal history. */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun GoalDetailsSheet(
     details: SavingsGoalDetails,

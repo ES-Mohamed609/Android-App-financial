@@ -58,6 +58,7 @@ import com.esmohamed609.personalfinance.core.model.account.SupportedCurrencies
 import com.esmohamed609.personalfinance.core.model.savings.GoalIcon
 import java.time.LocalDate
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun GoalEditorSheet(
     state: GoalEditorState,

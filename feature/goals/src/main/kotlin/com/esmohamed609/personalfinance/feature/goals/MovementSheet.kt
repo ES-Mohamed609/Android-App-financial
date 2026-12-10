@@ -10,6 +10,7 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
@@ -37,6 +38,7 @@ import com.esmohamed609.personalfinance.core.model.savings.SavingsMovementType
 import java.time.LocalDate
 
 /** Deposit into or withdraw from a goal, always against one of the user's own accounts. */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun MovementSheet(
     state: MovementFormState,
