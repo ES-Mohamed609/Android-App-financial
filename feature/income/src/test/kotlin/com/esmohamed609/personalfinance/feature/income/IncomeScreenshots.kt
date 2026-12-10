@@ -1,7 +1,9 @@
 package com.esmohamed609.personalfinance.feature.income
 
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.test.junit4.createComposeRule
+import com.esmohamed609.personalfinance.core.designsystem.component.FinanceAlertDialog
 import com.esmohamed609.personalfinance.core.domain.income.IncomeCalculator
 import com.esmohamed609.personalfinance.core.domain.income.IncomeListResult
 import com.esmohamed609.personalfinance.core.domain.income.IncomeValidationError
@@ -165,11 +167,14 @@ class IncomeScreenshots(private val theme: ScreenshotTheme) {
     }
 
     @Test
-    fun newSource() = shoot("14-new-source") {
+    fun deleteConfirmation() = shoot("14-delete-confirmation") {
         Screen()
-        CategoryNameDialog(
-            state = CategoryDialogState(name = "Tutoring"),
-            onNameChange = {},
+        FinanceAlertDialog(
+            title = stringResource(R.string.delete_title),
+            message = stringResource(R.string.delete_message),
+            confirmText = stringResource(R.string.delete_confirm),
+            dismissText = stringResource(R.string.editor_cancel),
+            destructive = true,
             onConfirm = {},
             onDismissRequest = {},
         )
