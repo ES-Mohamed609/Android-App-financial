@@ -103,7 +103,7 @@ class DashboardDatabaseTest {
 
         addIncome("15000", bank, LocalDate.of(2026, 12, 1))
         addIncome("2,500.50", wallet, LocalDate.of(2026, 12, 9), DefaultIncomeCategory.FREELANCING)
-        addIncome("0.05", wallet, LocalDate.of(2026, 12, 31))
+        addIncome("0.05", wallet, LocalDate.of(2026, 12, 10))
         addIncome("1000", savings, LocalDate.of(2026, 12, 5), DefaultIncomeCategory.GIFTS)
         addIncome("12000", bank, LocalDate.of(2026, 11, 1))
         addIncome("40", dollars, LocalDate.of(2026, 12, 3))
@@ -152,7 +152,7 @@ class DashboardDatabaseTest {
         assertEquals(55, result.incomeChange)
         assertEquals(result.income, result.cashFlow.sumOf { it.income })
         assertEquals(31, result.cashFlow.size)
-        assertEquals(LocalDate.of(2026, 12, 31), result.recent.first().date)
+        assertEquals(LocalDate.of(2026, 12, 10), result.recent.first().date)
         assertEquals(3, result.accounts.count { it.account.currencyCode == "EGP" })
         assertEquals(
             result.totalBalance,
