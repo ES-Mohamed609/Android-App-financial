@@ -84,3 +84,22 @@ Expenses mirror income and share its rules (positive `Long` minor units in the a
 - `feature:activity` — `ActivityViewModel` and the Activity tab: one list of income and expenses with search, type (all, expenses, essential, optional, income), date, category and account filters, the spending summary and a details sheet with Edit and Delete. It doesn't own any form: `app` hosts `IncomeOverlays` and `ExpenseOverlays` next to it and connects them through `ActivityActions`.
 
 Expenses may take an account below zero (cards and overdrafts exist); the form warns before saving instead of blocking.
+
+## Home dashboard
+
+The Home tab summarizes everything already recorded, for a calendar month or a custom date range.
+
+- `core:model` — `DashboardPeriod` (month or custom range, with `previous()` for comparisons), `DashboardEntry` (one movement of kind INCOME, EXPENSE or TRANSFER), `BudgetUsage`, `GoalProgress` and the `DashboardSummary` the screen renders.
+- `core:domain` — `DashboardCalculator` (pure, exact `Long` sums, half-up percentages) and `ObserveDashboardUseCase`, which combines account balances with every registered source for the selected period.
+- Extension points — each feature plugs in without the dashboard re-implementing its rules: a `DashboardEntrySource` per record type (income and expenses today; transfers next), a `BudgetUsageSource` and a `SavingsGoalsSource` (both `None` until those features exist). Register them in `AppContainer.dashboardUseCases`.
+- `core:datastore` — `PrivacySettingsStore` persists the hide-balances choice in the shared settings DataStore.
+- `feature:home` — `HomeViewModel` and the dashboard UI: animated counters that always settle on the exact value, animated cash-flow chart and progress bars, pull to refresh, and a two-column layout from 600dp.
+
+Rules the figures follow:
+
+1. Total balance = sum of active account balances in the primary currency (the one the Wallets totals list first). Currencies are never added together; other currencies are listed separately.
+2. Savings accounts are part of the total balance once. Total savings is that part, never added on top.
+3. Income and expenses come only from income and expense records. Transfers, including savings deposits and withdrawals, are neither.
+4. Savings rate = (income − expenses) / income, rounded half up; shown as "—" when there is no income.
+
+`DashboardDatabaseTest` (core:data) and `HomeDashboardDatabaseTest` (app) seed Room and compare the summary and the rendered screen with independent SQL sums.

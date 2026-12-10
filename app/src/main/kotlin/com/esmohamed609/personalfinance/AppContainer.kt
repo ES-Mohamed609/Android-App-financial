@@ -6,8 +6,12 @@ import com.esmohamed609.personalfinance.core.data.expense.FileReceiptStore
 import com.esmohamed609.personalfinance.core.data.expense.OfflineExpenseRepository
 import com.esmohamed609.personalfinance.core.data.income.OfflineIncomeRepository
 import com.esmohamed609.personalfinance.core.database.FinanceDatabase
+import com.esmohamed609.personalfinance.core.datastore.PrivacySettingsStore
 import com.esmohamed609.personalfinance.core.domain.account.AccountHistoryChecker
 import com.esmohamed609.personalfinance.core.domain.account.AccountUseCases
+import com.esmohamed609.personalfinance.core.domain.dashboard.DashboardUseCases
+import com.esmohamed609.personalfinance.core.domain.dashboard.ExpenseDashboardSource
+import com.esmohamed609.personalfinance.core.domain.dashboard.IncomeDashboardSource
 import com.esmohamed609.personalfinance.core.domain.expense.ExpenseAccountHistorySource
 import com.esmohamed609.personalfinance.core.domain.expense.ExpenseUseCases
 import com.esmohamed609.personalfinance.core.domain.expense.PruneReceiptsUseCase
@@ -64,4 +68,20 @@ class AppContainer(context: Context) {
 
     /** Removes receipt files that no expense uses any more. */
     val pruneReceipts: PruneReceiptsUseCase by lazy { PruneReceiptsUseCase(expenseRepository, receiptStore) }
+
+    /**
+     * The Home dashboard reads every feature's records through these sources. Expenses and
+     * transfers add a DashboardEntrySource here; budgets and goals replace the None sources.
+     */
+    val dashboardUseCases: DashboardUseCases by lazy {
+        DashboardUseCases.create(
+            accountRepository = accountRepository,
+            entrySources = listOf(
+                IncomeDashboardSource(incomeRepository),
+                ExpenseDashboardSource(expenseRepository),
+            ),
+        )
+    }
+
+    val privacySettings: PrivacySettingsStore by lazy { PrivacySettingsStore.create(context) }
 }
