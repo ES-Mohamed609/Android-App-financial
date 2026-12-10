@@ -47,6 +47,7 @@ dependencies {
     debugImplementation(libs.androidx.compose.ui.tooling)
 
     testImplementation(platform(libs.androidx.compose.bom))
+    testImplementation(project(":core:screenshot"))
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.robolectric)
