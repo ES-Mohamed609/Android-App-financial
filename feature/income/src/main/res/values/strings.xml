@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- List -->
+    <string name="income_add">Add income</string>
+    <string name="income_search">Search income</string>
+    <string name="income_search_placeholder">Description, notes, source or account</string>
+    <string name="income_search_clear">Clear search</string>
+    <string name="income_loading">Loading income…</string>
+    <string name="income_error_title">Couldn\'t load your income</string>
+    <string name="income_error_message">Something went wrong while reading your income. Your data is safe on this device.</string>
+    <string name="income_empty_title">No income yet</string>
+    <string name="income_empty_message">Record your salary, freelance work, lessons and gifts to see where your money comes from.</string>
+    <string name="income_no_accounts_title">Add an account first</string>
+    <string name="income_no_accounts_message">Income is received into an account. Add your wallet, bank or mobile wallet in Wallets, then come back.</string>
+    <string name="income_no_accounts_action">Go to Wallets</string>
+    <string name="income_no_results_title">No matching income</string>
+    <string name="income_no_results_message">Try another search or clear the filters.</string>
+    <string name="income_clear_filters">Clear filters</string>
+    <string name="income_today">Today</string>
+    <string name="income_yesterday">Yesterday</string>
+    <string name="income_archived_account">%s (archived)</string>
+    <string name="income_item_subtitle">%1$s · %2$s</string>
+
+    <!-- Filters -->
+    <string name="filter_date">Date</string>
+    <string name="filter_source">Source</string>
+    <string name="filter_account">Account</string>
+    <plurals name="filter_sources_selected">
+        <item quantity="one">%d source</item>
+        <item quantity="other">%d sources</item>
+    </plurals>
+    <plurals name="filter_accounts_selected">
+        <item quantity="one">%d account</item>
+        <item quantity="other">%d accounts</item>
+    </plurals>
+    <string name="filter_clear">Clear</string>
+    <string name="filter_done">Done</string>
+    <string name="filter_date_title">Show income from</string>
+    <string name="filter_source_title">Filter by source</string>
+    <string name="filter_account_title">Filter by account</string>
+    <string name="date_preset_all">All time</string>
+    <string name="date_preset_this_month">This month</string>
+    <string name="date_preset_last_month">Last month</string>
+    <string name="date_preset_last_3_months">Last 3 months</string>
+    <string name="date_preset_this_year">This year</string>
+    <string name="date_preset_custom">Custom range…</string>
+    <string name="date_range_format">%1$s – %2$s</string>
+    <string name="date_range_title">Choose dates</string>
+    <string name="date_range_apply">Apply</string>
+    <string name="archived_label">Archived</string>
+
+    <!-- Summary -->
+    <string name="summary_total">Total income</string>
+    <string name="summary_filtered_total">Income matching filters</string>
+    <plurals name="summary_entries">
+        <item quantity="one">%d entry</item>
+        <item quantity="other">%d entries</item>
+    </plurals>
+    <string name="summary_average">Average %s</string>
+    <string name="summary_this_month">This month</string>
+    <string name="summary_last_month">Last month</string>
+    <string name="summary_change_up">Up %d%% on last month</string>
+    <string name="summary_change_down">Down %d%% on last month</string>
+    <string name="summary_change_same">Same as last month</string>
+    <string name="summary_by_source">By source</string>
+    <string name="summary_other_currencies">Other currencies</string>
+    <string name="summary_currencies_note">Totals are kept per currency and are not converted.</string>
+    <string name="summary_share">%1$d%% · %2$s</string>
+
+    <!-- Editor -->
+    <string name="editor_new_title">New income</string>
+    <string name="editor_edit_title">Edit income</string>
+    <string name="editor_close">Close</string>
+    <string name="editor_save">Save</string>
+    <string name="editor_save_new">Add income</string>
+    <string name="editor_save_edit">Save changes</string>
+    <string name="editor_delete">Delete income</string>
+    <string name="editor_amount">Amount</string>
+    <string name="editor_amount_blank">Enter an amount</string>
+    <string name="editor_amount_invalid">Enter a number, such as 1250.50</string>
+    <string name="editor_amount_not_positive">Income must be more than zero</string>
+    <string name="editor_amount_too_large">That amount is too large</string>
+    <string name="editor_amount_decimals">%1$s allows up to %2$d decimal places</string>
+    <string name="editor_source">Source</string>
+    <string name="editor_source_manage">Manage</string>
+    <string name="editor_source_new">New source</string>
+    <string name="editor_source_missing">Choose where this income came from</string>
+    <string name="editor_source_archived">This source was removed. Choose another one.</string>
+    <string name="editor_account">Received in</string>
+    <string name="editor_account_missing">Choose the account that received the money</string>
+    <string name="editor_account_archived">This account is archived. Choose an active account.</string>
+    <string name="editor_account_balance">Balance %s</string>
+    <string name="editor_date">Date received</string>
+    <string name="editor_date_future">The date can\'t be in the future</string>
+    <string name="editor_date_pick">Pick a date</string>
+    <string name="editor_description">Description</string>
+    <string name="editor_description_placeholder">e.g. December salary</string>
+    <string name="editor_notes">Notes</string>
+    <string name="editor_notes_placeholder">Anything worth remembering</string>
+    <string name="editor_counter">%1$d / %2$d</string>
+    <string name="editor_too_long">Use %d characters or fewer</string>
+    <string name="editor_cancel">Cancel</string>
+    <string name="editor_ok">OK</string>
+
+    <string name="delete_title">Delete this income?</string>
+    <string name="delete_message">The amount will be removed from the account balance. You can undo right after.</string>
+    <string name="delete_confirm">Delete</string>
+
+    <!-- Categories -->
+    <string name="category_manager_title">Income sources</string>
+    <string name="category_manager_note">Built-in sources can\'t be removed. Removing a source you\'ve used hides it from the form and keeps it on past income.</string>
+    <string name="category_built_in">Built-in</string>
+    <string name="category_rename">Rename %s</string>
+    <string name="category_remove">Remove %s</string>
+    <string name="category_add">Add source</string>
+    <string name="category_dialog_new">New source</string>
+    <string name="category_dialog_rename">Rename source</string>
+    <string name="category_name">Name</string>
+    <string name="category_name_placeholder">e.g. Tutoring</string>
+    <string name="category_name_blank">Enter a name</string>
+    <string name="category_name_too_long">Use %d characters or fewer</string>
+    <string name="category_name_duplicate">A source with this name already exists</string>
+    <string name="category_name_built_in">Built-in sources can\'t be renamed</string>
+
+    <!-- Messages -->
+    <string name="message_added">Income added</string>
+    <string name="message_updated">Income updated</string>
+    <string name="message_deleted">Income deleted</string>
+    <string name="message_undo">Undo</string>
+    <string name="message_restore_failed">Couldn\'t restore the income because its account or source was removed</string>
+    <string name="message_not_found">That income no longer exists</string>
+    <string name="message_category_deleted">%s removed</string>
+    <string name="message_category_archived">%s hidden. Past income keeps it.</string>
+</resources>

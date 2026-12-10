@@ -2,9 +2,12 @@ package com.esmohamed609.personalfinance
 
 import android.content.Context
 import com.esmohamed609.personalfinance.core.data.account.OfflineAccountRepository
+import com.esmohamed609.personalfinance.core.data.income.OfflineIncomeRepository
 import com.esmohamed609.personalfinance.core.database.FinanceDatabase
 import com.esmohamed609.personalfinance.core.domain.account.AccountHistoryChecker
 import com.esmohamed609.personalfinance.core.domain.account.AccountUseCases
+import com.esmohamed609.personalfinance.core.domain.income.IncomeAccountHistorySource
+import com.esmohamed609.personalfinance.core.domain.income.IncomeUseCases
 
 /** Manual dependency wiring for the whole app. Created once by [FinanceApplication]. */
 class AppContainer(context: Context) {
@@ -13,13 +16,23 @@ class AppContainer(context: Context) {
 
     private val accountRepository by lazy { OfflineAccountRepository(database.accountDao()) }
 
+    private val incomeRepository by lazy {
+        OfflineIncomeRepository(database.incomeDao(), database.incomeCategoryDao())
+    }
+
     /**
      * Every feature that stores records referencing an account registers a source here, so those
-     * accounts can only be archived, never deleted. None exist yet: transactions will be the first.
+     * accounts can only be archived, never deleted, and their currency stays locked.
      */
-    private val accountHistoryChecker by lazy { AccountHistoryChecker(sources = emptyList()) }
+    private val accountHistoryChecker by lazy {
+        AccountHistoryChecker(sources = listOf(IncomeAccountHistorySource(incomeRepository)))
+    }
 
     val accountUseCases: AccountUseCases by lazy {
         AccountUseCases.create(accountRepository, accountHistoryChecker)
+    }
+
+    val incomeUseCases: IncomeUseCases by lazy {
+        IncomeUseCases.create(incomeRepository, accountRepository)
     }
 }

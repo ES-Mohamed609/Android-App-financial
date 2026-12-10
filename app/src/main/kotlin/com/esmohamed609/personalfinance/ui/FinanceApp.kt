@@ -41,6 +41,8 @@ import com.esmohamed609.personalfinance.core.navigation.navigateToTopLevel
  * new value back through [themeMode].
  * @param walletsContent the Wallets tab; when null a placeholder is shown (used by shell tests that
  * run without a database).
+ * @param activityContent the Activity tab (income for now), given a way to switch tabs; when null a
+ * placeholder is shown.
  */
 @Composable
 fun FinanceApp(
@@ -49,12 +51,14 @@ fun FinanceApp(
     modifier: Modifier = Modifier,
     navController: NavHostController = rememberNavController(),
     walletsContent: (@Composable () -> Unit)? = null,
+    activityContent: (@Composable (openTab: (TopLevelDestination) -> Unit) -> Unit)? = null,
 ) {
     FinanceManagerTheme(darkTheme = themeMode.isDark()) {
         FinanceAppShell(
             themeMode = themeMode,
             onThemeModeChange = onThemeModeChange,
             walletsContent = walletsContent,
+            activityContent = activityContent,
             navController = navController,
             modifier = modifier,
         )
@@ -68,6 +72,7 @@ private fun FinanceAppShell(
     onThemeModeChange: (ThemeMode) -> Unit,
     navController: NavHostController,
     walletsContent: (@Composable () -> Unit)?,
+    activityContent: (@Composable (openTab: (TopLevelDestination) -> Unit) -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
     val backStackEntry by navController.currentBackStackEntryAsState()
@@ -122,14 +127,14 @@ private fun FinanceAppShell(
         ) {
             TopLevelDestination.entries.forEach { destination ->
                 composable(destination.route) {
-                    if (destination == TopLevelDestination.WALLETS && walletsContent != null) {
-                        Box(
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .testTag(AppTestTags.screen(destination)),
-                        ) { walletsContent() }
-                    } else {
-                        PlaceholderScreen(destination)
+                    when {
+                        destination == TopLevelDestination.WALLETS && walletsContent != null ->
+                            TabContent(destination) { walletsContent() }
+                        destination == TopLevelDestination.ACTIVITY && activityContent != null ->
+                            TabContent(destination) {
+                                activityContent { tab -> navController.navigateToTopLevel(tab) }
+                            }
+                        else -> PlaceholderScreen(destination)
                     }
                 }
             }
@@ -143,4 +148,14 @@ private fun FinanceAppShell(
             onDismissRequest = { showThemePicker = false },
         )
     }
+}
+
+/** Hosts a real tab screen with the tag the shell tests look for. */
+@Composable
+private fun TabContent(destination: TopLevelDestination, content: @Composable () -> Unit) {
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .testTag(AppTestTags.screen(destination)),
+    ) { content() }
 }
