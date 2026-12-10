@@ -38,3 +38,23 @@ Room is intended to be the source of truth for structured finance records; repos
 ## Navigation
 
 `core:navigation` supplies a destination contract and controller extension. The navigation dependency is configured, but no start destination or graph is registered until a real feature screen exists. The app entry point intentionally contains no placeholder screen.
+
+## Accounts
+
+Accounts (wallets) are the first persisted feature.
+
+- `core:model` — `Account`, `AccountType` (Cash, Bank account, Vodafone Cash, InstaPay, Savings account, Custom), icons, colors and `Money` helpers. Amounts are `Long` minor units of the account's currency.
+- `core:domain` — `AccountRepository` contract and use cases: create/edit with validation, archive, restore, and a guarded delete.
+- `core:database` — `accounts` table (`FinanceDatabase` v1). The schema is exported to `core/database/schemas` and must be committed; CI fails if it drifts.
+- `core:data` — `OfflineAccountRepository`, mapping Room rows to models.
+- `feature:wallets` — `WalletsViewModel` and the Wallets screen, account details and editor sheets. `app` wires it into the Wallets tab through `AppContainer`.
+
+### Preserving history
+
+Archiving is the normal way to remove an account: it sets `is_active = 0` and `archived_at`, hides the account from the total balance, and keeps every record. Deleting is only allowed when `AccountHistoryChecker` reports no history. Any future table that references an account (transactions, transfers, goal contributions) must:
+
+1. declare its foreign key with `onDelete = ForeignKey.RESTRICT`,
+2. register an `AccountHistorySource` in `AppContainer`, and
+3. extend `AccountDao.observeAccountsWithBalance` so the balance includes its movements.
+
+Once an account has history its currency can no longer be changed. Room migrations are required for every schema change; destructive fallback is intentionally not enabled.
