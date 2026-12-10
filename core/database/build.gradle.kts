@@ -21,6 +21,9 @@ android {
     testOptions {
         unitTests.isIncludeAndroidResources = true
     }
+
+    // MigrationTestHelper reads the exported schemas as assets.
+    sourceSets["test"].assets.srcDir("$projectDir/schemas")
 }
 
 kotlin {
@@ -44,4 +47,5 @@ dependencies {
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.robolectric)
     testImplementation(libs.androidx.test.core)
+    testImplementation(libs.androidx.room.testing)
 }

@@ -11,14 +11,17 @@ import kotlinx.coroutines.flow.Flow
 interface AccountDao {
 
     /**
-     * Every account with its current balance.
-     *
-     * There are no transactions yet, so the balance is the opening balance. When a transactions
-     * table is added, extend this query with a LEFT JOIN that sums the account's movements.
+     * Every account with its current balance: the opening balance plus all of its income, summed in
+     * SQLite as 64-bit integers (exact minor units). Archived accounts keep their income in the sum.
+     * Expenses and transfers will subtract here once they exist.
      */
     @Query(
         """
-        SELECT accounts.*, accounts.opening_balance AS current_balance
+        SELECT accounts.*,
+            accounts.opening_balance + COALESCE(
+                (SELECT SUM(incomes.amount) FROM incomes WHERE incomes.account_id = accounts.id),
+                0
+            ) AS current_balance
         FROM accounts
         ORDER BY is_active DESC, created_at ASC, id ASC
         """,
