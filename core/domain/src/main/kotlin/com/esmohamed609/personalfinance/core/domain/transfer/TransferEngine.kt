@@ -101,6 +101,10 @@ sealed interface TransferResult {
  *
  * Any exception, including a failed verification, rolls the whole transaction back, so a transfer is
  * either fully applied (debit and credit) or not at all. See docs/financial-rules.md.
+ *
+ * Calling the engine inside a caller's own [TransactionRunner.inTransaction] block is allowed: the
+ * transfer then commits or rolls back with the caller's work. A [TransferResult.Failed] in that case
+ * means the caller's transaction will roll back as well.
  */
 class TransferEngine(
     private val transfers: TransferRepository,
@@ -114,6 +118,9 @@ class TransferEngine(
     /** Moves money from one account to another, once per idempotency key. */
     suspend fun execute(request: TransferRequest): TransferResult {
         val key = request.idempotencyKey.trim()
+        // Inside a caller's transaction a failure dooms the caller's transaction too, so a row seen
+        // after the failure may still be rolled back: never report it as a duplicate then.
+        val nested = runner.isInTransaction
         val result = guarded {
             transfers.getByIdempotencyKey(key)?.let { return@guarded TransferResult.Duplicate(it) }
 
@@ -144,7 +151,7 @@ class TransferEngine(
             }
         }
         // Two callers raced on one key: the loser's insert hit the unique index and rolled back.
-        if (result is TransferResult.Failed && key.isNotEmpty()) {
+        if (result is TransferResult.Failed && key.isNotEmpty() && !nested) {
             runCatchingDb { transfers.getByIdempotencyKey(key) }?.let { return TransferResult.Duplicate(it) }
         }
         return result
