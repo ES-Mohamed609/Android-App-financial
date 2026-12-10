@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wallets_total_balance">Total balance</string>
+    <plurals name="wallets_active_accounts">
+        <item quantity="one">Across %d active account</item>
+        <item quantity="other">Across %d active accounts</item>
+    </plurals>
+    <string name="wallets_no_active_total">No active accounts</string>
+    <string name="wallets_other_currencies">Other currencies</string>
+    <string name="wallets_totals_note">Totals are kept per currency and are not converted.</string>
+    <string name="wallets_section_accounts">Accounts</string>
+    <string name="wallets_section_archived">Archived (%d)</string>
+    <string name="wallets_all_archived">All your accounts are archived. Restore one or add a new account.</string>
+    <string name="wallets_add_account">Add account</string>
+    <string name="wallets_archived_badge">Archived</string>
+    <string name="wallets_show_archived">Show archived accounts</string>
+    <string name="wallets_hide_archived">Hide archived accounts</string>
+
+    <string name="wallets_empty_title">No accounts yet</string>
+    <string name="wallets_empty_message">Add your cash, bank, Vodafone Cash, InstaPay or savings accounts to see every balance in one place.</string>
+    <string name="wallets_error_title">Couldn\'t load your accounts</string>
+    <string name="wallets_error_message">Something went wrong while reading your accounts. Your data is safe on this device.</string>
+    <string name="wallets_loading">Loading accounts…</string>
+
+    <string name="account_type_cash">Cash</string>
+    <string name="account_type_bank">Bank account</string>
+    <string name="account_type_vodafone_cash">Vodafone Cash</string>
+    <string name="account_type_instapay">InstaPay</string>
+    <string name="account_type_savings">Savings account</string>
+    <string name="account_type_custom">Custom</string>
+
+    <string name="editor_title_new">New account</string>
+    <string name="editor_title_edit">Edit account</string>
+    <string name="editor_type">Account type</string>
+    <string name="editor_name">Account name</string>
+    <string name="editor_name_placeholder">e.g. Main wallet</string>
+    <string name="editor_name_counter">%1$d / %2$d</string>
+    <string name="editor_name_blank">Enter a name</string>
+    <string name="editor_name_too_long">Use %d characters or fewer</string>
+    <string name="editor_name_duplicate">You already have an active account with this name</string>
+    <string name="editor_currency">Currency</string>
+    <string name="editor_currency_locked">The currency can\'t change because this account has records.</string>
+    <string name="editor_opening_balance">Opening balance</string>
+    <string name="editor_opening_balance_help">What the account holds today. Use a minus sign for money owed.</string>
+    <string name="editor_opening_balance_error">Enter a valid amount, up to %d decimal places</string>
+    <string name="editor_icon">Icon</string>
+    <string name="editor_color">Color</string>
+    <string name="editor_save_new">Create account</string>
+    <string name="editor_save_edit">Save changes</string>
+    <string name="editor_cancel">Cancel</string>
+
+    <string name="details_current_balance">Current balance</string>
+    <string name="details_currency">Currency</string>
+    <string name="details_opening_balance">Opening balance</string>
+    <string name="details_created">Created</string>
+    <string name="details_status">Status</string>
+    <string name="details_status_active">Active</string>
+    <string name="details_status_archived">Archived on %s</string>
+    <string name="details_edit">Edit</string>
+    <string name="details_archive">Archive</string>
+    <string name="details_restore">Restore</string>
+    <string name="details_delete">Delete account</string>
+    <string name="details_archive_help">Archiving hides the account and keeps all of its history. You can restore it at any time.</string>
+
+    <string name="delete_confirm_title">Delete %s?</string>
+    <string name="delete_confirm_message">This account has no records, so it can be removed permanently. This can\'t be undone.</string>
+    <string name="delete_confirm">Delete</string>
+    <string name="delete_blocked_title">Archive instead?</string>
+    <string name="delete_blocked_message">%s has financial history, so it can\'t be deleted. Archive it to hide it while keeping every record.</string>
+    <string name="delete_blocked_archive">Archive</string>
+
+    <string name="message_created">%s added</string>
+    <string name="message_updated">%s updated</string>
+    <string name="message_archived">%s archived</string>
+    <string name="message_restored">%s restored</string>
+    <string name="message_deleted">%s deleted</string>
+    <string name="message_failed">Couldn\'t save %s. It may have been removed.</string>
+    <string name="message_undo">Undo</string>
+
+    <string name="color_selected">Selected</string>
+</resources>

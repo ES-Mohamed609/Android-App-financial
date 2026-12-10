@@ -1,5 +1,7 @@
 package com.esmohamed609.personalfinance.ui
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Palette
@@ -37,6 +39,8 @@ import com.esmohamed609.personalfinance.core.navigation.navigateToTopLevel
  *
  * @param onThemeModeChange called when the user picks a theme; the caller persists it and feeds the
  * new value back through [themeMode].
+ * @param walletsContent the Wallets tab; when null a placeholder is shown (used by shell tests that
+ * run without a database).
  */
 @Composable
 fun FinanceApp(
@@ -44,11 +48,13 @@ fun FinanceApp(
     onThemeModeChange: (ThemeMode) -> Unit,
     modifier: Modifier = Modifier,
     navController: NavHostController = rememberNavController(),
+    walletsContent: (@Composable () -> Unit)? = null,
 ) {
     FinanceManagerTheme(darkTheme = themeMode.isDark()) {
         FinanceAppShell(
             themeMode = themeMode,
             onThemeModeChange = onThemeModeChange,
+            walletsContent = walletsContent,
             navController = navController,
             modifier = modifier,
         )
@@ -61,6 +67,7 @@ private fun FinanceAppShell(
     themeMode: ThemeMode,
     onThemeModeChange: (ThemeMode) -> Unit,
     navController: NavHostController,
+    walletsContent: (@Composable () -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
     val backStackEntry by navController.currentBackStackEntryAsState()
@@ -114,7 +121,17 @@ private fun FinanceAppShell(
             modifier = Modifier.padding(innerPadding),
         ) {
             TopLevelDestination.entries.forEach { destination ->
-                composable(destination.route) { PlaceholderScreen(destination) }
+                composable(destination.route) {
+                    if (destination == TopLevelDestination.WALLETS && walletsContent != null) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .testTag(AppTestTags.screen(destination)),
+                        ) { walletsContent() }
+                    } else {
+                        PlaceholderScreen(destination)
+                    }
+                }
             }
         }
     }
