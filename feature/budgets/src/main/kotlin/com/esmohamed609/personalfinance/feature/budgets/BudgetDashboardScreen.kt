@@ -500,12 +500,13 @@ internal fun CategoryBudgetCard(status: CategoryBudgetStatus, onClick: (() -> Un
                 style = MaterialTheme.typography.bodyMedium,
                 color = if (status.remaining < 0) FinanceTheme.colors.expenseContent else MaterialTheme.colorScheme.onSurface,
             )
+            val previousLimit = status.previousLimit
             Text(
-                if (status.previousLimit != null) {
+                if (previousLimit != null) {
                     stringResource(
                         R.string.budgets_last_month_with_limit,
                         Money.format(status.previousSpent, status.currencyCode),
-                        Money.format(status.previousLimit, status.currencyCode),
+                        Money.format(previousLimit, status.currencyCode),
                     )
                 } else {
                     stringResource(R.string.budgets_last_month, Money.format(status.previousSpent, status.currencyCode))
