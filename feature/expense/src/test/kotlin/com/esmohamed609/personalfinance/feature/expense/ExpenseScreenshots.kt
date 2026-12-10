@@ -154,18 +154,7 @@ class ExpenseScreenshots(private val theme: ScreenshotTheme) {
     }
 
     @Test
-    fun newCategory() = shoot("26-new-category") {
-        Form(ExpenseEditorState(date = today, accountId = 1))
-        ExpenseCategoryNameDialog(
-            state = ExpenseCategoryDialogState(name = "Pets"),
-            onNameChange = {},
-            onConfirm = {},
-            onDismissRequest = {},
-        )
-    }
-
-    @Test
-    fun deleteConfirmation() = shoot("27-delete-expense") {
+    fun deleteConfirmation() = shoot("26-delete-expense") {
         Form(ExpenseEditorState(expenseId = 1, date = today, amountText = "185", accountId = 3, categoryId = 6, necessity = Necessity.OPTIONAL))
         FinanceAlertDialog(
             title = stringResource(R.string.expense_delete_title),
