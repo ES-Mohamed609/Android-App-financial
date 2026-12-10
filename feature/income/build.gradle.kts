@@ -52,5 +52,6 @@ dependencies {
     testImplementation(libs.robolectric)
     testImplementation(libs.androidx.test.ext.junit)
     testImplementation(libs.androidx.compose.ui.test.junit4)
+    testImplementation(project(":core:screenshot"))
     debugImplementation(libs.androidx.compose.ui.test.manifest)
 }
