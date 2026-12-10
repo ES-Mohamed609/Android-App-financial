@@ -338,14 +338,15 @@ class TransferLedgerRoomTest {
         val cash = account("Cash", 100_00)
         val bank = account("Bank", 0)
         engine.execute(TransferRequest(cash, bank, 5_00, today.minusDays(3), "older", "a"))
-        engine.execute(TransferRequest(bank, cash, 1_00, today, "newer", "b", TransferPurpose.SAVINGS_WITHDRAWAL))
+        // Savings purposes need a goal fund on one side (see SavingsLedgerRoomTest), so this is a plain transfer.
+        engine.execute(TransferRequest(bank, cash, 1_00, today, "newer", "b"))
 
         val history = transferRepository.observeTransferDetails().first()
 
         assertEquals(listOf("newer", "older"), history.map { it.transfer.notes })
         assertEquals("Bank", history[0].fromAccountName)
         assertEquals("Cash", history[0].toAccountName)
-        assertEquals(TransferPurpose.SAVINGS_WITHDRAWAL, history[0].transfer.purpose)
+        assertEquals(TransferPurpose.TRANSFER, history[0].transfer.purpose)
     }
 
     @Test

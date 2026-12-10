@@ -21,6 +21,8 @@ import com.esmohamed609.personalfinance.feature.expense.ExpenseViewModel
 import com.esmohamed609.personalfinance.feature.home.HomeRoute
 import com.esmohamed609.personalfinance.feature.home.HomeViewModel
 import com.esmohamed609.personalfinance.feature.income.IncomeOverlays
+import com.esmohamed609.personalfinance.feature.goals.GoalsRoute
+import com.esmohamed609.personalfinance.feature.goals.GoalsViewModel
 import com.esmohamed609.personalfinance.feature.income.IncomeViewModel
 import com.esmohamed609.personalfinance.feature.transfers.TransfersRoute
 import com.esmohamed609.personalfinance.feature.transfers.TransfersViewModel
@@ -99,6 +101,14 @@ class MainActivity : ComponentActivity() {
                     )
                     IncomeOverlays(viewModel = incomeViewModel, snackbarHostState = snackbarHostState)
                     ExpenseOverlays(viewModel = expenseViewModel, snackbarHostState = snackbarHostState)
+                },
+                goalsContent = { openTab ->
+                    GoalsRoute(
+                        viewModel = viewModel(
+                            factory = GoalsViewModel.factory(container.savingsUseCases, container.accountUseCases),
+                        ),
+                        onOpenWallets = { openTab(TopLevelDestination.WALLETS) },
+                    )
                 },
             )
         }

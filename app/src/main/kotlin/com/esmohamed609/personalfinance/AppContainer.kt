@@ -7,6 +7,7 @@ import com.esmohamed609.personalfinance.core.data.account.RoomAccountBalances
 import com.esmohamed609.personalfinance.core.data.expense.FileReceiptStore
 import com.esmohamed609.personalfinance.core.data.expense.OfflineExpenseRepository
 import com.esmohamed609.personalfinance.core.data.income.OfflineIncomeRepository
+import com.esmohamed609.personalfinance.core.data.savings.OfflineSavingsRepository
 import com.esmohamed609.personalfinance.core.data.transfer.OfflineTransferRepository
 import com.esmohamed609.personalfinance.core.database.FinanceDatabase
 import com.esmohamed609.personalfinance.core.domain.TransactionRunner
@@ -22,6 +23,8 @@ import com.esmohamed609.personalfinance.core.domain.expense.ExpenseUseCases
 import com.esmohamed609.personalfinance.core.domain.expense.PruneReceiptsUseCase
 import com.esmohamed609.personalfinance.core.domain.income.IncomeAccountHistorySource
 import com.esmohamed609.personalfinance.core.domain.income.IncomeUseCases
+import com.esmohamed609.personalfinance.core.domain.savings.SavingsDashboardSource
+import com.esmohamed609.personalfinance.core.domain.savings.SavingsUseCases
 import com.esmohamed609.personalfinance.core.domain.transaction.ObserveActivityUseCase
 import com.esmohamed609.personalfinance.core.domain.transfer.TransferAccountHistorySource
 import com.esmohamed609.personalfinance.core.domain.transfer.TransferDashboardSource
@@ -45,6 +48,10 @@ class AppContainer(context: Context) {
     private val receiptStore by lazy { FileReceiptStore(context) }
 
     private val transferRepository by lazy { OfflineTransferRepository(database.transferDao()) }
+
+    private val savingsRepository by lazy {
+        OfflineSavingsRepository(database.savingsDao(), database.accountDao(), accountBalances, transactionRunner)
+    }
 
     /** One database transaction around a block; used by the transfer engine and any atomic job. */
     val transactionRunner: TransactionRunner by lazy { RoomTransactionRunner(database) }
@@ -92,7 +99,7 @@ class AppContainer(context: Context) {
     }
     /**
      * The Home dashboard reads every feature's records through these sources. Expenses and
-     * transfers add a DashboardEntrySource here; budgets and goals replace the None sources.
+     * transfers add a DashboardEntrySource here; savings goals feed the goals section.
      */
     val dashboardUseCases: DashboardUseCases by lazy {
         DashboardUseCases.create(
@@ -102,8 +109,17 @@ class AppContainer(context: Context) {
                 ExpenseDashboardSource(expenseRepository),
                 TransferDashboardSource(transferRepository),
             ),
+            goals = SavingsDashboardSource(savingsUseCases.observeOverview),
         )
     }
 
     val privacySettings: PrivacySettingsStore by lazy { PrivacySettingsStore.create(context) }
+
+    /**
+     * Savings goals. Deposits and withdrawals go through the transfer engine with a savings purpose,
+     * between a user account and the goal's hidden SAVINGS_FUND account.
+     */
+    val savingsUseCases: SavingsUseCases by lazy {
+        SavingsUseCases.create(savingsRepository, accountRepository, transferUseCases.engine)
+    }
 }

@@ -129,7 +129,8 @@ class SaveExpenseUseCase(
         val existing = draft.id?.let { repository.getExpense(it) ?: return SaveExpenseResult.NotFound }
         val errors = mutableSetOf<ExpenseValidationError>()
 
-        val account = draft.accountId?.let { accounts.getAccount(it) }
+        // Savings fund accounts only move money by transfer, never pay expenses.
+        val account = draft.accountId?.let { accounts.getAccount(it) }?.takeIf { it.type.isUserSelectable }
         when {
             account == null -> errors += ExpenseValidationError.ACCOUNT_MISSING
             !account.isActive && account.id != existing?.accountId -> errors += ExpenseValidationError.ACCOUNT_ARCHIVED

@@ -61,10 +61,11 @@ object DashboardCalculator {
         val net = Math.subtractExact(income, expenses)
 
         val active = overview.activeAccounts
-        val totalBalance = overview.totals.firstOrNull { it.currencyCode == currency }?.amount ?: 0L
+        // Savings goal funds aren't listed in the overview but are part of the balance, once.
+        val totalBalance = overview.wealthIn(currency)
         val totalSavings = IncomeCalculator.sum(
             active.filter { it.account.currencyCode == currency && isSavingsAccount(it.account.type) }
-                .map { it.currentBalance },
+                .map { it.currentBalance } + overview.savingsFundIn(currency),
         )
         val (bucket, points) = cashFlow(period, inPeriod.filter { it.currencyCode == currency })
         val primaryBudgets = budgets.filter { it.currencyCode == currency }
@@ -73,8 +74,9 @@ object DashboardCalculator {
             period = period,
             currencyCode = currency,
             totalBalance = totalBalance,
-            otherBalances = overview.totals.filter { it.currencyCode != currency }
-                .map { CurrencyAmount(it.currencyCode, it.amount) },
+            otherBalances = (overview.totals + overview.savingsFundTotals).map { it.currencyCode }.distinct()
+                .filter { it != currency }
+                .map { CurrencyAmount(it, overview.wealthIn(it)) },
             totalSavings = totalSavings,
             income = income,
             expenses = expenses,

@@ -60,6 +60,7 @@ internal val AccountType.labelRes: Int
         AccountType.INSTAPAY -> R.string.account_type_instapay
         AccountType.SAVINGS_ACCOUNT -> R.string.account_type_savings
         AccountType.CUSTOM -> R.string.account_type_custom
+        AccountType.SAVINGS_FUND -> R.string.account_type_savings_fund
     }
 
 /** Account icon on a soft disc of the account's color. */

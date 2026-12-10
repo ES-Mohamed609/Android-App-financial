@@ -259,6 +259,10 @@ class TransfersViewModel(
     }
 }
 
-/** Active accounts, plus archived ones that the transfer being edited already uses. */
+/**
+ * Active accounts, plus archived ones that the transfer being edited already uses. Savings goal
+ * funds are never offered: money moves into and out of goals only from the Goals tab.
+ */
 internal fun pickableAccounts(all: List<AccountWithBalance>, originalFrom: Long?, originalTo: Long?): List<AccountWithBalance> =
-    all.filter { it.account.isActive || it.account.id == originalFrom || it.account.id == originalTo }
+    all.filter { it.account.type.isUserSelectable }
+        .filter { it.account.isActive || it.account.id == originalFrom || it.account.id == originalTo }

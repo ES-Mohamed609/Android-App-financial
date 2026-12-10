@@ -131,7 +131,8 @@ class SaveIncomeUseCase(
         val existing = draft.id?.let { repository.getIncome(it) ?: return SaveIncomeResult.NotFound }
         val errors = mutableSetOf<IncomeValidationError>()
 
-        val account = draft.accountId?.let { accounts.getAccount(it) }
+        // Savings fund accounts only receive money by transfer, never income.
+        val account = draft.accountId?.let { accounts.getAccount(it) }?.takeIf { it.type.isUserSelectable }
         when {
             account == null -> errors += IncomeValidationError.ACCOUNT_MISSING
             !account.isActive && account.id != existing?.accountId -> errors += IncomeValidationError.ACCOUNT_ARCHIVED

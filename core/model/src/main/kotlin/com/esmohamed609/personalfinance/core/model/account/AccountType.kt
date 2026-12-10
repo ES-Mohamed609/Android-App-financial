@@ -11,11 +11,24 @@ enum class AccountType(
     INSTAPAY(AccountIcon.TRANSFER, AccountColor.VIOLET),
     SAVINGS_ACCOUNT(AccountIcon.SAVINGS, AccountColor.AMBER),
     CUSTOM(AccountIcon.WALLET, AccountColor.SLATE),
+
+    /**
+     * Holds the money of one savings goal. Created and managed only by the savings feature: hidden
+     * from Wallets, its totals and every account picker, and never chosen by the user. Its balance is
+     * part of total wealth exactly once, because money only reaches it by transfer.
+     */
+    SAVINGS_FUND(AccountIcon.SAVINGS, AccountColor.EMERALD),
     ;
+
+    /** False for types the app manages itself, which the user can't pick or see as accounts. */
+    val isUserSelectable: Boolean get() = this != SAVINGS_FUND
 
     companion object {
         /** Reads a stored name, falling back to [CUSTOM] for values written by a newer version. */
         fun fromStorageKey(key: String): AccountType = entries.firstOrNull { it.name == key } ?: CUSTOM
+
+        /** Types offered in the account form. */
+        val userSelectable: List<AccountType> get() = entries.filter { it.isUserSelectable }
     }
 }
 

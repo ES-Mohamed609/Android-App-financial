@@ -35,8 +35,14 @@ balance = opening balance
 
 ## 3. Total balance (net worth)
 
-- Total balance = sum of the balances of active accounts, one total per currency.
-- Transfers between two counted accounts leave the total unchanged (see rule 5).
+- The Wallets total ("available") = sum of the balances of active user accounts, one total per
+  currency. Savings goal funds (`AccountType.SAVINGS_FUND`) are not user accounts: they are left
+  out of Wallets, its total and every account picker.
+- Total wealth = Wallets total + savings total (rule 10) = sum of every active account including
+  goal funds. Each piece of money is in exactly one account, so it is counted exactly once. Never
+  add the savings total to a sum that already includes fund accounts.
+- Transfers between two counted accounts leave the total unchanged (see rule 5), and so do savings
+  deposits and withdrawals.
 - Archived accounts are left out of the total, as on the Wallets screen.
 
 ## 4. Income and expenses
@@ -66,6 +72,8 @@ A transfer moves money between two of the user's own accounts. It is stored only
 
 `purpose` records why the money moved (`TRANSFER`, `SAVINGS_DEPOSIT`, `SAVINGS_WITHDRAWAL`).
 Savings deposits and withdrawals are transfers too, so they are never income or expenses either.
+They are managed in the goal they belong to (Goals tab, rule 10) and are hidden from the transfer
+history, which lists only `TRANSFER` purposes.
 
 Transfers show in neutral colors without a + or − sign, because they are neither money in nor
 money out.
@@ -157,6 +165,55 @@ Tests: `sameKeyExecutesOnce`, `keyIsTrimmedBeforeTheLookup`, `sameKeyIsStoredOnc
 
 Test: `accountsWithTransfersCanOnlyBeArchivedAndKeepTheirCurrency`.
 
+## 10. Savings goals
+
+A savings goal (Emergency Fund, Travel Fund…) keeps its money in its own hidden account of type
+`SAVINGS_FUND`, created with the goal (`savings_goals.fund_account_id`, unique, `RESTRICT`). The goal
+row stores only what the goal is (name, target, dates, icon, color, status); its saved amount is the
+fund account's balance from rule 2, so it can never disagree with the ledger.
+
+| Rule | How it is enforced | Tests |
+| --- | --- | --- |
+| A deposit moves money from an existing account into the goal | `MoveSavingsUseCase` calls `TransferEngine.execute` with purpose `SAVINGS_DEPOSIT`, user account → fund | `depositMovesMoneyFromAnAccountIntoTheGoal`, `depositsAndWithdrawalsMoveMoneyAndKeepWealthUnchanged` |
+| A withdrawal moves money back to an account | purpose `SAVINGS_WITHDRAWAL`, fund → user account | `withdrawalMovesMoneyBackToAnAccount` |
+| Savings are never expenses (or income) | they are rows of `transfers`; nothing is written to `incomes` or `expenses`; fund accounts are refused as income or expense accounts | `savingsAreNeverIncomeOrExpenses`, `fundAccountsCantReceiveIncomeOrPayExpenses` |
+| No double counting in total wealth | rule 3: Wallets excludes funds, savings total is the funds | `savingsNeverChangeTotalWealthAndAreCountedOnce` |
+| Multiple independent goals | one fund account per goal | `multipleGoalsAreIndependent` |
+| Fund accounts only move with a savings purpose | engine `PURPOSE_MISMATCH`: `TRANSFER` may not touch a fund; a deposit must end in a fund and start outside one; a withdrawal the reverse | `theEngineRefusesPlainTransfersIntoOrOutOfAGoalFund` |
+| Same currency | the account picker only lists accounts in the goal's currency; `CURRENCY_MISMATCH` | `movementValidation` |
+| Can't deposit more than the account has | rule 6, reported as `INSUFFICIENT_FUNDS` with the available amount | `cannotDepositMoreThanTheAccountHas`, `overdraftsAreRefusedAndNothingIsWritten` |
+| Can't withdraw more than is saved | rule 6 on the fund, reported as `EXCEEDS_SAVED` | `cannotWithdrawMoreThanSaved` |
+| Once per form | each deposit/withdraw form has one idempotency key (rule 8); a retry after a failure, or after a withdrawal that already went through, moves money once | `retryWithTheSameKeyMovesMoneyOnce`, `retryingAWithdrawAllThatAlreadyWentThroughStillSucceeds`, `aFailedSaveKeepsTheFormAndItsKeySoARetryMovesMoneyOnce` |
+| Atomic | the engine's own transaction (rule 7); it is not nested inside another transaction | `failedTransferChangesNothing` |
+
+Progress and estimates (`SavingsCalculator`, all integer or `BigDecimal` math):
+
+- Progress = saved ÷ target, in hundredths of a percent, rounded down and capped at 100%.
+  The shown percent is rounded half-up but is never 100% before the target is reached and never 0%
+  once something is saved.
+- Remaining = target − saved, never below zero.
+- Estimated completion = today + remaining × (days since start ÷ saved), rounded up to whole days.
+  Nothing saved yet, or more than 100 years away: "not enough data".
+- Needed per month = remaining ÷ months left until the target date, counting the current month,
+  rounded up to the minor unit. A past target date means everything remaining is due now.
+- Behind schedule = there is a target date, the goal isn't reached, and the estimate is after the
+  target date (or there is no estimate and the date has passed).
+
+Status:
+
+- `COMPLETED` is set when the balance reaches the target and cleared when a withdrawal or a higher
+  target takes it below again. It is a cache of "balance ≥ target": every read settles it from the
+  balance, and every movement stores it, so a failed status write can never hide money that moved.
+- The completion animation plays for the one movement (or target edit) that crosses the target.
+- `ARCHIVED` is the user's choice. Archived goals keep their fund, their money and their history:
+  they can't receive deposits, can still be withdrawn from, and their balance still counts in
+  total wealth. Archived goals are left out of the savings totals shown on the Goals tab.
+- A goal can be deleted (with its fund account) only if no money ever moved through it; otherwise
+  it is archived.
+- A goal's currency is locked once money has moved through it.
+- Savings history = the transfers into and out of the fund, newest first. Plain transfer history
+  (Wallets → Transfers) lists only `TRANSFER` purposes.
+
 ## Where the tests live
 
 - `core/domain/src/test/.../transfer/TransferEngineConsistencyTest.kt`: every rule above against an
@@ -164,4 +221,7 @@ Test: `accountsWithTransfersCanOnlyBeArchivedAndKeepTheirCurrency`.
   injected failures.
 - `core/data/src/test/.../transfer/TransferLedgerRoomTest.kt`: the critical cases against real
   SQLite through Room, including concurrency and the unique index.
-- `core/database/src/test/.../MigrationTest.kt`: upgrading to version 4 keeps every balance.
+- `core/domain/src/test/.../savings/SavingsCalculatorTest.kt` and `SavingsUseCasesTest.kt`: rule 10
+  against the real `TransferEngine` on the in-memory ledger.
+- `core/data/src/test/.../savings/SavingsLedgerRoomTest.kt`: rule 10 against real SQLite.
+- `core/database/src/test/.../MigrationTest.kt`: upgrading to versions 4 and 5 keeps every balance.
