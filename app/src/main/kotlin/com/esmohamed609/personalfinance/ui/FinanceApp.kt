@@ -42,11 +42,12 @@ import com.esmohamed609.personalfinance.core.navigation.navigateToTopLevel
  *
  * @param onThemeModeChange called when the user picks a theme; the caller persists it and feeds the
  * new value back through [themeMode].
- * @param walletsContent the Wallets tab; when null a placeholder is shown (used by shell tests that
- * run without a database).
+ * @param walletsContent the Wallets tab, given a way to open the transfers screen; when null a
+ * placeholder is shown (used by shell tests that run without a database).
  * @param homeContent the Home dashboard, given a way to switch tabs; when null a placeholder is shown.
  * @param activityContent the Activity tab (income for now), given a way to switch tabs; when null a
  * placeholder is shown.
+ * @param transfersContent the transfers screen, opened from Wallets; when null a placeholder is shown.
  * @param reportsContent the Reports tab, given a way to open the Budget Dashboard; when null a
  * placeholder is shown.
  * @param budgetsContent the Budget Dashboard, opened over Reports; when null the route isn't added.
@@ -57,8 +58,9 @@ fun FinanceApp(
     onThemeModeChange: (ThemeMode) -> Unit,
     modifier: Modifier = Modifier,
     navController: NavHostController = rememberNavController(),
-    walletsContent: (@Composable () -> Unit)? = null,
+    walletsContent: (@Composable (openTransfers: () -> Unit) -> Unit)? = null,
     activityContent: (@Composable (openTab: (TopLevelDestination) -> Unit) -> Unit)? = null,
+    transfersContent: (@Composable () -> Unit)? = null,
     homeContent: (@Composable (openTab: (TopLevelDestination) -> Unit) -> Unit)? = null,
     reportsContent: (@Composable (openBudgets: () -> Unit) -> Unit)? = null,
     budgetsContent: (@Composable () -> Unit)? = null,
@@ -69,6 +71,7 @@ fun FinanceApp(
             onThemeModeChange = onThemeModeChange,
             walletsContent = walletsContent,
             activityContent = activityContent,
+            transfersContent = transfersContent,
             homeContent = homeContent,
             reportsContent = reportsContent,
             budgetsContent = budgetsContent,
@@ -84,8 +87,9 @@ private fun FinanceAppShell(
     themeMode: ThemeMode,
     onThemeModeChange: (ThemeMode) -> Unit,
     navController: NavHostController,
-    walletsContent: (@Composable () -> Unit)?,
+    walletsContent: (@Composable (openTransfers: () -> Unit) -> Unit)?,
     activityContent: (@Composable (openTab: (TopLevelDestination) -> Unit) -> Unit)?,
+    transfersContent: (@Composable () -> Unit)?,
     homeContent: (@Composable (openTab: (TopLevelDestination) -> Unit) -> Unit)?,
     reportsContent: (@Composable (openBudgets: () -> Unit) -> Unit)?,
     budgetsContent: (@Composable () -> Unit)?,
@@ -106,9 +110,7 @@ private fun FinanceAppShell(
         topBar = {
             CenterAlignedTopAppBar(
                 title = {
-                    Text(
-                        if (secondary != null) stringResource(secondary.titleRes) else stringResource(currentDestination.ui.labelRes),
-                    )
+                    Text(stringResource(if (secondary != null) secondary.titleRes else currentDestination.ui.labelRes))
                 },
                 navigationIcon = {
                     if (secondary != null) {
@@ -167,7 +169,9 @@ private fun FinanceAppShell(
                                 homeContent { tab -> navController.navigateToTopLevel(tab) }
                             }
                         destination == TopLevelDestination.WALLETS && walletsContent != null ->
-                            TabContent(destination) { walletsContent() }
+                            TabContent(destination) {
+                                walletsContent { navController.navigate(SecondaryDestination.TRANSFERS.route) }
+                            }
                         destination == TopLevelDestination.ACTIVITY && activityContent != null ->
                             TabContent(destination) {
                                 activityContent { tab -> navController.navigateToTopLevel(tab) }
@@ -187,6 +191,15 @@ private fun FinanceAppShell(
                             .fillMaxSize()
                             .testTag(AppTestTags.secondaryScreen(SecondaryDestination.BUDGETS)),
                     ) { budgetsContent() }
+                }
+            }
+            composable(SecondaryDestination.TRANSFERS.route) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .testTag(AppTestTags.secondaryScreen(SecondaryDestination.TRANSFERS)),
+                ) {
+                    transfersContent?.invoke()
                 }
             }
         }
@@ -210,3 +223,9 @@ private fun TabContent(destination: TopLevelDestination, content: @Composable ()
             .testTag(AppTestTags.screen(destination)),
     ) { content() }
 }
+
+private val SecondaryDestination.titleRes: Int
+    get() = when (this) {
+        SecondaryDestination.TRANSFERS -> R.string.transfers_title
+        SecondaryDestination.BUDGETS -> R.string.destination_budgets
+    }

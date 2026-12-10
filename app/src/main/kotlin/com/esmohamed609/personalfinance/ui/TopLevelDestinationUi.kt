@@ -63,9 +63,3 @@ internal val TopLevelDestination.ui: TopLevelDestinationUi
             placeholderMessageRes = R.string.placeholder_reports_message,
         )
     }
-
-/** Top bar title of a secondary screen. */
-internal val com.esmohamed609.personalfinance.core.navigation.SecondaryDestination.titleRes: Int
-    @StringRes get() = when (this) {
-        com.esmohamed609.personalfinance.core.navigation.SecondaryDestination.BUDGETS -> R.string.destination_budgets
-    }

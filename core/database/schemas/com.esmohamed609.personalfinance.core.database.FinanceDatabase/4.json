@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 4,
-    "identityHash": "25fa9820c908c5405cd1ce4da1e016d1",
+    "identityHash": "1474dcb8c1b43010814d9e541b5743c5",
     "entities": [
       {
         "tableName": "accounts",
@@ -451,8 +451,8 @@
         ]
       },
       {
-        "tableName": "budgets",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `category_id` INTEGER NOT NULL, `effective_month` INTEGER NOT NULL, `amount` INTEGER NOT NULL, `currency_code` TEXT NOT NULL, `is_removed` INTEGER NOT NULL DEFAULT 0, `created_at` INTEGER NOT NULL, `updated_at` INTEGER NOT NULL, FOREIGN KEY(`category_id`) REFERENCES `expense_categories`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "tableName": "transfers",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `from_account_id` INTEGER NOT NULL, `to_account_id` INTEGER NOT NULL, `amount` INTEGER NOT NULL, `currency_code` TEXT NOT NULL, `date` INTEGER NOT NULL, `notes` TEXT NOT NULL, `purpose` TEXT NOT NULL, `idempotency_key` TEXT NOT NULL, `created_at` INTEGER NOT NULL, `updated_at` INTEGER NOT NULL, FOREIGN KEY(`from_account_id`) REFERENCES `accounts`(`id`) ON UPDATE NO ACTION ON DELETE RESTRICT , FOREIGN KEY(`to_account_id`) REFERENCES `accounts`(`id`) ON UPDATE NO ACTION ON DELETE RESTRICT )",
         "fields": [
           {
             "fieldPath": "id",
@@ -461,14 +461,14 @@
             "notNull": true
           },
           {
-            "fieldPath": "categoryId",
-            "columnName": "category_id",
+            "fieldPath": "fromAccountId",
+            "columnName": "from_account_id",
             "affinity": "INTEGER",
             "notNull": true
           },
           {
-            "fieldPath": "effectiveMonth",
-            "columnName": "effective_month",
+            "fieldPath": "toAccountId",
+            "columnName": "to_account_id",
             "affinity": "INTEGER",
             "notNull": true
           },
@@ -485,11 +485,28 @@
             "notNull": true
           },
           {
-            "fieldPath": "isRemoved",
-            "columnName": "is_removed",
+            "fieldPath": "date",
+            "columnName": "date",
             "affinity": "INTEGER",
-            "notNull": true,
-            "defaultValue": "0"
+            "notNull": true
+          },
+          {
+            "fieldPath": "notes",
+            "columnName": "notes",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "purpose",
+            "columnName": "purpose",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "idempotencyKey",
+            "columnName": "idempotency_key",
+            "affinity": "TEXT",
+            "notNull": true
           },
           {
             "fieldPath": "createdAt",
@@ -512,23 +529,60 @@
         },
         "indices": [
           {
-            "name": "index_budgets_category_id_effective_month",
-            "unique": true,
+            "name": "index_transfers_from_account_id",
+            "unique": false,
             "columnNames": [
-              "category_id",
-              "effective_month"
+              "from_account_id"
             ],
             "orders": [],
-            "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_budgets_category_id_effective_month` ON `${TABLE_NAME}` (`category_id`, `effective_month`)"
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_transfers_from_account_id` ON `${TABLE_NAME}` (`from_account_id`)"
+          },
+          {
+            "name": "index_transfers_to_account_id",
+            "unique": false,
+            "columnNames": [
+              "to_account_id"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_transfers_to_account_id` ON `${TABLE_NAME}` (`to_account_id`)"
+          },
+          {
+            "name": "index_transfers_date",
+            "unique": false,
+            "columnNames": [
+              "date"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_transfers_date` ON `${TABLE_NAME}` (`date`)"
+          },
+          {
+            "name": "index_transfers_idempotency_key",
+            "unique": true,
+            "columnNames": [
+              "idempotency_key"
+            ],
+            "orders": [],
+            "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_transfers_idempotency_key` ON `${TABLE_NAME}` (`idempotency_key`)"
           }
         ],
         "foreignKeys": [
           {
-            "table": "expense_categories",
-            "onDelete": "CASCADE",
+            "table": "accounts",
+            "onDelete": "RESTRICT",
             "onUpdate": "NO ACTION",
             "columns": [
-              "category_id"
+              "from_account_id"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          },
+          {
+            "table": "accounts",
+            "onDelete": "RESTRICT",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "to_account_id"
             ],
             "referencedColumns": [
               "id"
@@ -540,7 +594,7 @@
     "views": [],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '25fa9820c908c5405cd1ce4da1e016d1')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '1474dcb8c1b43010814d9e541b5743c5')"
     ]
   }
 }

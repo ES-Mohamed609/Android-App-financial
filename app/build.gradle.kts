@@ -51,6 +51,7 @@ dependencies {
     implementation(project(":core:data"))
     implementation(project(":feature:wallets"))
     implementation(project(":feature:income"))
+    implementation(project(":feature:transfers"))
     implementation(project(":feature:expense"))
     implementation(project(":feature:activity"))
     implementation(project(":feature:home"))

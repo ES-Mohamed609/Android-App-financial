@@ -1,12 +1,13 @@
 package com.esmohamed609.personalfinance.core.navigation
 
 /**
- * Full screens that open on top of a tab and keep that tab selected in the bottom bar.
- *
- * @property parent the tab the screen belongs to.
+ * Screens opened on top of a tab. They keep [parent] highlighted in the bottom bar and show a back
+ * arrow in the top bar.
  */
 enum class SecondaryDestination(override val route: String, val parent: TopLevelDestination) : NavigationDestination {
-    /** The Budget Dashboard, opened from Reports (and from Home's budget card). */
+    TRANSFERS("transfers", TopLevelDestination.WALLETS),
+
+    /** The Budget Dashboard, opened from the budget card on Reports. */
     BUDGETS("budgets", TopLevelDestination.REPORTS),
     ;
 

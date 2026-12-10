@@ -8,7 +8,6 @@
     <string name="destination_goals">Goals</string>
     <string name="destination_reports">Reports</string>
     <string name="destination_budgets">Budgets</string>
-    <string name="navigate_back">Back</string>
 
     <string name="placeholder_home_title">Your overview lives here</string>
     <string name="placeholder_home_message">Balances, recent activity and goal progress will show up on Home.</string>
@@ -26,4 +25,6 @@
     <string name="theme_mode_light">Light</string>
     <string name="theme_mode_dark">Dark</string>
     <string name="theme_mode_system">System default</string>
+    <string name="transfers_title">Transfers</string>
+    <string name="navigate_back">Back</string>
 </resources>
