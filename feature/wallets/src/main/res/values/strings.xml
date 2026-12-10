@@ -28,6 +28,7 @@
     <string name="account_type_instapay">InstaPay</string>
     <string name="account_type_savings">Savings account</string>
     <string name="account_type_custom">Custom</string>
+    <string name="account_type_savings_fund">Savings goal fund</string>
 
     <string name="editor_title_new">New account</string>
     <string name="editor_title_edit">Edit account</string>

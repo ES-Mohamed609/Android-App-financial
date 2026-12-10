@@ -37,13 +37,20 @@ class AccountUseCases(
     }
 }
 
-/** Splits accounts into active and archived, and totals the active ones per currency. */
+/**
+ * Splits accounts into active and archived, and totals the active ones per currency.
+ *
+ * Savings fund accounts are left out entirely: their money is shown in Goals, and total wealth is
+ * this total plus the savings total (see docs/financial-rules.md), so nothing is counted twice.
+ */
 class ObserveAccountsOverviewUseCase(private val repository: AccountRepository) {
     operator fun invoke(): Flow<AccountsOverview> =
         repository.observeAccountsWithBalance().map(::buildOverview)
 
     internal fun buildOverview(accounts: List<AccountWithBalance>): AccountsOverview {
-        val (active, archived) = accounts.partition { it.account.isActive }
+        val (active, archived) = accounts
+            .filter { it.account.type.isUserSelectable }
+            .partition { it.account.isActive }
         val totals = active
             .groupBy { it.account.currencyCode }
             .map { (code, items) ->
@@ -87,6 +94,9 @@ enum class AccountValidationError {
 
     /** The currency can't change once records exist, because they were written in the old one. */
     CURRENCY_LOCKED,
+
+    /** The type is managed by the app (a savings fund) and can't be chosen or edited here. */
+    TYPE_RESERVED,
 }
 
 sealed interface SaveAccountResult {
@@ -110,11 +120,14 @@ class SaveAccountUseCase(
             name.isEmpty() -> errors += AccountValidationError.NAME_BLANK
             name.length > MAX_NAME_LENGTH -> errors += AccountValidationError.NAME_TOO_LONG
             repository.getAccounts().any {
-                it.id != draft.id && it.isActive && it.name.equals(name, ignoreCase = true)
+                it.id != draft.id && it.isActive && it.type.isUserSelectable && it.name.equals(name, ignoreCase = true)
             } -> errors += AccountValidationError.NAME_DUPLICATE
         }
         if (!SupportedCurrencies.isSupported(draft.currencyCode)) {
             errors += AccountValidationError.UNSUPPORTED_CURRENCY
+        }
+        if (!draft.type.isUserSelectable || existing?.type?.isUserSelectable == false) {
+            errors += AccountValidationError.TYPE_RESERVED
         }
         if (existing != null &&
             existing.currencyCode != draft.currencyCode &&

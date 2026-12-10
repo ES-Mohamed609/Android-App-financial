@@ -9,8 +9,14 @@ class AccountTypeTest {
     fun `every default type is available`() {
         assertEquals(
             listOf("CASH", "BANK_ACCOUNT", "VODAFONE_CASH", "INSTAPAY", "SAVINGS_ACCOUNT", "CUSTOM"),
-            AccountType.entries.map { it.name },
+            AccountType.userSelectable.map { it.name },
         )
+    }
+
+    @Test
+    fun `savings funds exist but are never offered to the user`() {
+        assertEquals(AccountType.SAVINGS_FUND, AccountType.fromStorageKey("SAVINGS_FUND"))
+        assertEquals(false, AccountType.SAVINGS_FUND.isUserSelectable)
     }
 
     @Test

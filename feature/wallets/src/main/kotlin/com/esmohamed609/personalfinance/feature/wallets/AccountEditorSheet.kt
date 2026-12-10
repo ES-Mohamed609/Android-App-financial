@@ -115,7 +115,7 @@ internal fun AccountEditorForm(
             horizontalArrangement = Arrangement.spacedBy(spacing.sm),
             verticalArrangement = Arrangement.spacedBy(spacing.xs),
         ) {
-            AccountType.entries.forEach { type ->
+            AccountType.userSelectable.forEach { type ->
                 FilterChip(
                     selected = state.type == type,
                     onClick = { onTypeChange(type) },

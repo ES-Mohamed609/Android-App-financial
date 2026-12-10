@@ -53,9 +53,9 @@ class AccountUseCasesTest {
 
     @Test
     fun `allows multiple accounts`() = runTest {
-        AccountType.entries.forEachIndexed { index, type -> create("Account $index", type) }
+        AccountType.userSelectable.forEachIndexed { index, type -> create("Account $index", type) }
 
-        assertEquals(AccountType.entries.size, repository.all.size)
+        assertEquals(AccountType.userSelectable.size, repository.all.size)
     }
 
     @Test
