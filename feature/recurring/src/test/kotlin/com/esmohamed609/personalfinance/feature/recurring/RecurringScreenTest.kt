@@ -1,10 +1,14 @@
 package com.esmohamed609.personalfinance.feature.recurring
 
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToNode
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.esmohamed609.personalfinance.core.designsystem.theme.FinanceManagerTheme
 import org.junit.Assert.assertEquals
@@ -56,7 +60,9 @@ class RecurringScreenTest {
         show(RecurringUiState.Success(previewRules(), hasActiveAccounts = true, today = PreviewToday)) { events += it }
         composeRule.onNodeWithText("Salary").assertIsDisplayed()
         composeRule.onNodeWithText("Netflix").assertIsDisplayed()
+        composeRule.onNodeWithTag(RecurringTestTags.LIST).performScrollToNode(hasText("1 to retry"))
         composeRule.onNodeWithText("1 to retry").assertIsDisplayed()
+        composeRule.onNodeWithTag(RecurringTestTags.LIST).performScrollToNode(hasTestTag(RecurringTestTags.rule(2)))
         composeRule.onNodeWithTag(RecurringTestTags.rule(2)).performClick()
         composeRule.onNodeWithTag(RecurringTestTags.ADD).performClick()
         assertEquals(listOf("open:2", "add"), events)
@@ -86,9 +92,9 @@ class RecurringScreenTest {
                 )
             }
         }
-        composeRule.onNodeWithText("Not enough balance").assertIsDisplayed()
-        composeRule.onNodeWithText("Retry").performClick()
-        composeRule.onNodeWithText("Pause").performClick()
-        assertEquals(listOf("retry:3", "pause"), events)
+        composeRule.onNodeWithText("Pause").performScrollTo().performClick()
+        composeRule.onNodeWithText("Not enough balance").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("Retry").performScrollTo().performClick()
+        assertEquals(listOf("pause", "retry:3"), events)
     }
 }
