@@ -212,6 +212,12 @@ class IncomeViewModel(
         _overlay.update { it.copy(pendingDeleteId = id) }
     }
 
+    /** Asks to confirm deleting [id] without opening the form, e.g. from a details view. */
+    fun requestDeleteById(id: Long) = _overlay.update { it.copy(pendingDeleteId = id) }
+
+    /** The user's current calendar day. */
+    fun today(): LocalDate = income.clock.today()
+
     fun dismissDelete() = _overlay.update { it.copy(pendingDeleteId = null) }
 
     fun confirmDelete() {

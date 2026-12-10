@@ -12,11 +12,14 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.SwapHoriz
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -299,6 +302,7 @@ private fun purposeLabel(purpose: TransferPurpose): String? = when (purpose) {
     TransferPurpose.SAVINGS_WITHDRAWAL -> stringResource(R.string.transfers_purpose_savings_withdrawal)
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun TransferDetailsSheet(
     details: TransferDetails,
@@ -319,7 +323,11 @@ internal fun TransferDetailsSheet(
 internal fun TransferDetailsBody(details: TransferDetails, onEdit: () -> Unit, onDelete: () -> Unit) {
     val transfer = details.transfer
     val spacing = FinanceTheme.spacing
-    Column(verticalArrangement = Arrangement.spacedBy(spacing.md)) {
+    // Scrolls so Edit and Delete stay reachable on small screens and large font sizes.
+    Column(
+        modifier = Modifier.verticalScroll(rememberScrollState()),
+        verticalArrangement = Arrangement.spacedBy(spacing.md),
+    ) {
         Text(
             formatMoney(transfer.amount, transfer.currencyCode),
             style = FinanceTheme.textStyles.amountLarge,

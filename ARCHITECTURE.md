@@ -72,6 +72,20 @@ Income is the first record type that references an account. It lives in the Acti
 
 Removing a custom source that has income archives it: it disappears from the form but stays on past income and in filters. Built-in sources can't be removed or renamed.
 
+
+## Expenses and the Activity list
+
+Expenses mirror income and share its rules (positive `Long` minor units in the account's currency, no future dates, archive-only accounts and categories once used, exact-record Undo).
+
+- `core:model` — `Expense` (with `Necessity`: ESSENTIAL or OPTIONAL, and an optional `receiptUri`), `ExpenseCategory` with the built-in `DefaultExpenseCategory` set (Food, Transportation, Shopping, Bills, Education, Entertainment, Health, Family, Subscriptions, Other; each suggests a necessity). `core.model.transaction` holds the combined list types: `TransactionKind` (INCOME, EXPENSE, TRANSFER, SAVINGS), `TransactionItem`, `TransactionFilter` and `SpendingSummary`.
+- `core:domain` — `ExpenseRepository`, `ReceiptStore` and `ExpenseUseCases` (validated save, delete/restore, custom categories, receipt import). `TransactionCalculator` merges income and expenses, filters them and computes the spending summary. **Only `TransactionKind.EXPENSE` counts as spending and only `INCOME` as earnings**, so transfers and savings movements can appear in the list without ever changing a total. `ObserveActivityUseCase` feeds the Activity tab.
+- `core:database` — `expense_categories` and `expenses` (`FinanceDatabase` v3, auto-migrated from v2). Both foreign keys use `RESTRICT`. Every row in `expenses` is real spending: transfers and savings live in their own tables. `AccountDao.observeAccountsWithBalance` subtracts each account's expenses in SQL.
+- `core:data` — `OfflineExpenseRepository` and `FileReceiptStore`, which copies a picked image into `files/receipts/` and stores its `file:` URI. `FinanceApplication` prunes receipt files no expense references on start, so replaced or discarded receipts don't pile up and Undo never loses a photo.
+- `feature:expense` — `ExpenseViewModel`, the full-screen expense form (amount, category, essential/optional, account with an overdraft warning, date, description, notes, receipt photo via the system photo picker), the category manager and `ExpenseOverlays`.
+- `feature:activity` — `ActivityViewModel` and the Activity tab: one list of income and expenses with search, type (all, expenses, essential, optional, income), date, category and account filters, the spending summary and a details sheet with Edit and Delete. It doesn't own any form: `app` hosts `IncomeOverlays` and `ExpenseOverlays` next to it and connects them through `ActivityActions`.
+
+Expenses may take an account below zero (cards and overdrafts exist); the form warns before saving instead of blocking.
+
 ## Savings goals
 
 Savings goals live in the Goals tab. Rules: `docs/financial-rules.md`, rule 10.

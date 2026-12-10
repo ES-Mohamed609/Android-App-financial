@@ -118,8 +118,8 @@ class TransfersScreenTest {
         }
 
         composeRule.onNodeWithText("Cash for the week").assertIsDisplayed()
-        composeRule.onNodeWithTag(TransfersTestTags.DETAILS_EDIT).performClick()
-        composeRule.onNodeWithTag(TransfersTestTags.DETAILS_DELETE).performClick()
+        composeRule.onNodeWithTag(TransfersTestTags.DETAILS_EDIT).performScrollTo().performClick()
+        composeRule.onNodeWithTag(TransfersTestTags.DETAILS_DELETE).performScrollTo().performClick()
 
         assertEquals(listOf("edit", "delete"), events)
     }
