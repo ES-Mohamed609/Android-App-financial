@@ -214,6 +214,18 @@ class TransferEngineConsistencyTest {
     }
 
     @Test
+    fun failureInsideACallersTransactionIsNeverReportedAsDuplicate() = runTest {
+        val cash = ledger.account("Cash", 100_00)
+        val bank = ledger.account("Bank", 0)
+        ledger.failOnInsert = true
+
+        // In a nested transaction the failed row stays visible until the outer one rolls back.
+        val result = ledger.runner.inTransaction { engine.execute(request(cash, bank, 10_00, key = "nested")) }
+
+        assertTrue(result is TransferResult.Failed)
+    }
+
+    @Test
     fun everyOperationRunsInOneTransaction() = runTest {
         val cash = ledger.account("Cash", 100_00)
         val bank = ledger.account("Bank", 0)

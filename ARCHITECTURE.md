@@ -68,6 +68,19 @@ Income is the first record type that references an account. It lives in the Acti
 - `core:database` — `income_categories` and `incomes` tables (`FinanceDatabase` v2, auto-migrated from v1). Both foreign keys use `RESTRICT`. Built-in categories are seeded with `INSERT OR IGNORE` on every open. `AccountDao.observeAccountsWithBalance` adds each account's income to its opening balance in SQL.
 - `core:data` — `OfflineIncomeRepository`.
 - `feature:income` — `IncomeViewModel`, the income list (search, date/source/account filters, summary), the full-screen income form and the source manager.
+- `feature:transfers` — `TransfersViewModel`, the transfer history, the transfer form (source, destination, amount, date, notes, balance preview) and the details sheet with edit, delete and undo. Opened from Wallets. All money movement goes through `core:domain` `TransferEngine`; the rules are in [docs/financial-rules.md](docs/financial-rules.md).
 
 Removing a custom source that has income archives it: it disappears from the form but stays on past income and in filters. Built-in sources can't be removed or renamed.
 
+## Savings goals
+
+Savings goals live in the Goals tab. Rules: `docs/financial-rules.md`, rule 10.
+
+- `core:model` — `SavingsGoal` (target in `Long` minor units, start and optional target date, `GoalIcon`, color, `GoalStatus`), `SavingsMovement`, `SavingsGoalProgress`, `CompletionEstimate`, `SavingsOverview`. `AccountType.SAVINGS_FUND` marks the hidden account that holds a goal's money (`isUserSelectable = false`).
+- `core:domain` — `SavingsRepository` and `SavingsUseCases`: save goal (creates its fund account), deposit and withdraw (`MoveSavingsUseCase`, through `TransferEngine` with a savings `TransferPurpose`), archive, restore, guarded delete, overview and details. `SavingsCalculator` is the pure progress, estimate and status math.
+- `core:database` — `savings_goals` (`FinanceDatabase` v5, auto-migrated from v4). No balance is stored; `SavingsDao` reads it from the ledger and reads history from `transfers`.
+- `core:data` — `OfflineSavingsRepository`; goal and fund account are written in one transaction.
+- `core:designsystem` — `AnimatedProgressBar` and `AnimatedProgressRing`, reusable animated progress indicators.
+- `feature:goals` — `GoalsViewModel`, the goals list with totals, the details sheet with history, the goal editor, the deposit/withdraw sheet, and the one-shot completion celebration.
+
+Fund accounts are filtered out of `ObserveAccountsOverviewUseCase`, so Wallets, its total and every account picker ignore them, and income, expenses and plain transfers refuse them.

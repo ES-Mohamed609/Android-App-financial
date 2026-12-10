@@ -6,7 +6,9 @@ import com.esmohamed609.personalfinance.core.domain.account.AccountBalances
 import com.esmohamed609.personalfinance.core.domain.account.AccountHistorySource
 import com.esmohamed609.personalfinance.core.domain.account.AccountRepository
 import com.esmohamed609.personalfinance.core.model.transfer.TransferDetails
+import com.esmohamed609.personalfinance.core.model.transfer.TransferPurpose
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 import java.time.LocalDate
 import java.time.ZoneId
 
@@ -38,8 +40,13 @@ class TransferUseCases(
 }
 
 /** Every transfer with its account names, newest date first. */
+/**
+ * Plain transfers between the user's accounts. Savings deposits and withdrawals are transfers too,
+ * but they are listed (and managed) in the goal they belong to, not here.
+ */
 class ObserveTransferHistoryUseCase(private val repository: TransferRepository) {
-    operator fun invoke(): Flow<List<TransferDetails>> = repository.observeTransferDetails()
+    operator fun invoke(): Flow<List<TransferDetails>> =
+        repository.observeTransferDetails().map { list -> list.filter { it.transfer.purpose == TransferPurpose.TRANSFER } }
 }
 
 /** Counts transfers per account, so accounts with transfers can only be archived. */

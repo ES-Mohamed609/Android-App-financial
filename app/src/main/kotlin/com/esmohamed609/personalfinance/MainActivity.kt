@@ -15,6 +15,8 @@ import com.esmohamed609.personalfinance.feature.goals.GoalsRoute
 import com.esmohamed609.personalfinance.feature.goals.GoalsViewModel
 import com.esmohamed609.personalfinance.feature.income.IncomeRoute
 import com.esmohamed609.personalfinance.feature.income.IncomeViewModel
+import com.esmohamed609.personalfinance.feature.transfers.TransfersRoute
+import com.esmohamed609.personalfinance.feature.transfers.TransfersViewModel
 import com.esmohamed609.personalfinance.feature.wallets.WalletsRoute
 import com.esmohamed609.personalfinance.feature.wallets.WalletsViewModel
 import com.esmohamed609.personalfinance.ui.FinanceApp
@@ -38,9 +40,17 @@ class MainActivity : ComponentActivity() {
                 onThemeModeChange = { mode ->
                     lifecycleScope.launch { themeSettingsStore.setThemeMode(mode) }
                 },
-                walletsContent = {
+                walletsContent = { openTransfers ->
                     WalletsRoute(
                         viewModel = viewModel(factory = WalletsViewModel.factory(container.accountUseCases)),
+                        onOpenTransfers = openTransfers,
+                    )
+                },
+                transfersContent = {
+                    TransfersRoute(
+                        viewModel = viewModel(
+                            factory = TransfersViewModel.factory(container.transferUseCases, container.accountUseCases),
+                        ),
                     )
                 },
                 activityContent = { openTab ->

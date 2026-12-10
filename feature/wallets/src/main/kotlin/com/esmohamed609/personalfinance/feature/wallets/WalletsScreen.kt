@@ -19,6 +19,7 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.outlined.AccountBalanceWallet
+import androidx.compose.material.icons.outlined.SwapHoriz
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -50,6 +51,7 @@ import com.esmohamed609.personalfinance.core.designsystem.component.ErrorState
 import com.esmohamed609.personalfinance.core.designsystem.component.FinanceAlertDialog
 import com.esmohamed609.personalfinance.core.designsystem.component.FinanceCard
 import com.esmohamed609.personalfinance.core.designsystem.component.FinanceCardStyle
+import com.esmohamed609.personalfinance.core.designsystem.component.FinanceSecondaryButton
 import com.esmohamed609.personalfinance.core.designsystem.component.LoadingState
 import com.esmohamed609.personalfinance.core.designsystem.preview.FinancePreviewSurface
 import com.esmohamed609.personalfinance.core.designsystem.preview.ThemePreviews
@@ -67,6 +69,7 @@ object WalletsTestTags {
     const val TOTAL = "wallets_total"
     const val ADD_BUTTON = "wallets_add"
     const val ARCHIVED_TOGGLE = "wallets_archived_toggle"
+    const val TRANSFER_BUTTON = "wallets_transfer"
     fun account(id: Long) = "wallets_account_$id"
 }
 
@@ -78,6 +81,7 @@ object WalletsTestTags {
 fun WalletsRoute(
     viewModel: WalletsViewModel,
     modifier: Modifier = Modifier,
+    onOpenTransfers: (() -> Unit)? = null,
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val overlay by viewModel.overlay.collectAsStateWithLifecycle()
@@ -106,6 +110,7 @@ fun WalletsRoute(
         onAccountClick = viewModel::openDetails,
         onToggleArchived = viewModel::toggleArchived,
         onRetry = viewModel::retry,
+        onTransfer = onOpenTransfers,
         modifier = modifier,
     )
 
@@ -183,6 +188,7 @@ fun WalletsScreen(
     onRetry: () -> Unit,
     modifier: Modifier = Modifier,
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
+    onTransfer: (() -> Unit)? = null,
 ) {
     Box(modifier = modifier.fillMaxSize()) {
         when (uiState) {
@@ -211,6 +217,7 @@ fun WalletsScreen(
                     showArchived = showArchived,
                     onAccountClick = onAccountClick,
                     onToggleArchived = onToggleArchived,
+                    onTransfer = onTransfer,
                 )
                 ExtendedFloatingActionButton(
                     onClick = onAddAccount,
@@ -238,6 +245,7 @@ private fun AccountList(
     showArchived: Boolean,
     onAccountClick: (Long) -> Unit,
     onToggleArchived: () -> Unit,
+    onTransfer: (() -> Unit)?,
 ) {
     val spacing = FinanceTheme.spacing
     LazyColumn(
@@ -254,6 +262,19 @@ private fun AccountList(
     ) {
         item(key = "total") {
             TotalBalanceCard(totals = overview.totals)
+        }
+        // Moving money needs two accounts; the transfers screen explains that when there's one.
+        if (onTransfer != null && overview.activeAccounts.isNotEmpty()) {
+            item(key = "transfer") {
+                FinanceSecondaryButton(
+                    text = stringResource(R.string.wallets_transfer),
+                    onClick = onTransfer,
+                    leadingIcon = Icons.Outlined.SwapHoriz,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag(WalletsTestTags.TRANSFER_BUTTON),
+                )
+            }
         }
         item(key = "accounts_header") {
             SectionHeader(stringResource(R.string.wallets_section_accounts))
