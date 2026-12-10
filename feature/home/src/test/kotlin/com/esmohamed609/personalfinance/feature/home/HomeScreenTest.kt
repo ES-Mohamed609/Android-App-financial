@@ -113,6 +113,7 @@ class HomeScreenTest {
         }
 
         composeRule.onNodeWithTag(HomeTestTags.TOTAL_BALANCE).assertTextEquals(formatMoney(55_001_30, "EGP"))
+        composeRule.onNodeWithTag(HomeTestTags.PERIOD_LABEL).assertTextEquals("December 2026")
         scrollTo(HomeTestTags.SAVINGS_RATE)
         composeRule.onNode(hasText(formatMoney(15_000_00, "EGP")) and hasAnyAncestor(hasTestTag(HomeTestTags.INCOME))).assertExists()
         composeRule.onNode(hasText(formatMoney(3_250_75, "EGP")) and hasAnyAncestor(hasTestTag(HomeTestTags.EXPENSES))).assertExists()
@@ -120,7 +121,6 @@ class HomeScreenTest {
         // (15000 - 3250.75) / 15000 = 78.33% -> 78
         assertEquals(78, s.savingsRate)
         composeRule.onNode(hasText("78%") and hasAnyAncestor(hasTestTag(HomeTestTags.SAVINGS_RATE))).assertExists()
-        composeRule.onNodeWithTag(HomeTestTags.PERIOD_LABEL).assertTextEquals("December 2026")
     }
 
     @Test
@@ -164,6 +164,7 @@ class HomeScreenTest {
 
         composeRule.onNodeWithTag(HomeTestTags.LIST).performScrollToNode(hasText("Welcome! Add your first account"))
         composeRule.onNodeWithText("Welcome! Add your first account").assertIsDisplayed()
+        composeRule.onNodeWithTag(HomeTestTags.LIST).performScrollToNode(hasText("Go to Wallets"))
         composeRule.onNodeWithText("Go to Wallets").performClick()
         assertEquals(listOf("wallets"), events)
     }
