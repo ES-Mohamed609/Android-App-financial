@@ -87,7 +87,7 @@ class BudgetDashboardScreenTest {
         val food = PreviewBudgetCategories.Food.id
 
         composeRule.onNode(hasScrollableList()).performScrollToNode(hasTestTag(BudgetTestTags.item(food)))
-        composeRule.onNodeWithTag(BudgetTestTags.progress(food)).assert(progress(0.91f))
+        composeRule.onNodeWithTag(BudgetTestTags.progress(food), useUnmergedTree = true).assert(progress(0.91f))
         // The Add budget button floats over the list, so trigger the card's click action directly.
         composeRule.onNodeWithTag(BudgetTestTags.item(food)).performSemanticsAction(SemanticsActions.OnClick)
         assertEquals(listOf("open:Food"), events)
@@ -95,7 +95,7 @@ class BudgetDashboardScreenTest {
         val entertainment = PreviewBudgetCategories.Entertainment.id
         composeRule.onNode(hasScrollableList()).performScrollToNode(hasTestTag(BudgetTestTags.item(entertainment)))
         // Over budget: the bar is full and the card says by how much.
-        composeRule.onNodeWithTag(BudgetTestTags.progress(entertainment)).assert(progress(1f))
+        composeRule.onNodeWithTag(BudgetTestTags.progress(entertainment), useUnmergedTree = true).assert(progress(1f))
     }
 
     @Test
