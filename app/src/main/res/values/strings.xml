@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Personal Finance Manager</string>
+
+    <string name="destination_home">Home</string>
+    <string name="destination_activity">Activity</string>
+    <string name="destination_wallets">Wallets</string>
+    <string name="destination_goals">Goals</string>
+    <string name="destination_reports">Reports</string>
+
+    <string name="placeholder_home_title">Your overview lives here</string>
+    <string name="placeholder_home_message">Balances, recent activity and goal progress will show up on Home.</string>
+    <string name="placeholder_activity_title">No activity yet</string>
+    <string name="placeholder_activity_message">Income and expenses you record will be listed here.</string>
+    <string name="placeholder_wallets_title">No wallets yet</string>
+    <string name="placeholder_wallets_message">Cash, bank and card accounts you add will appear here.</string>
+    <string name="placeholder_goals_title">No goals yet</string>
+    <string name="placeholder_goals_message">Savings goals and their progress will be tracked here.</string>
+    <string name="placeholder_reports_title">No reports yet</string>
+    <string name="placeholder_reports_message">Spending breakdowns and trends will appear once you have activity.</string>
+
+    <string name="theme_picker_open">Change theme</string>
+    <string name="theme_picker_title">Appearance</string>
+    <string name="theme_mode_light">Light</string>
+    <string name="theme_mode_dark">Dark</string>
+    <string name="theme_mode_system">System default</string>
+</resources>

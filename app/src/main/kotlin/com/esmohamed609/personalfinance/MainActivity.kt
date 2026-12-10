@@ -3,13 +3,14 @@ package com.esmohamed609.personalfinance
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.runtime.Composable
+import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.lifecycleScope
 import com.esmohamed609.personalfinance.core.datastore.ThemeSettingsStore
-import com.esmohamed609.personalfinance.core.designsystem.theme.FinanceManagerTheme
 import com.esmohamed609.personalfinance.core.model.ThemeMode
+import com.esmohamed609.personalfinance.ui.FinanceApp
+import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
 
@@ -17,21 +18,18 @@ class MainActivity : ComponentActivity() {
     private val themeSettingsStore by lazy { ThemeSettingsStore.create(applicationContext) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         setContent {
             val themeMode by themeSettingsStore.themeMode
                 .collectAsStateWithLifecycle(initialValue = ThemeMode.SYSTEM)
 
-            FinanceManagerTheme(darkTheme = themeMode.isDark()) {
-                // The first real feature will provide the app content and start destination.
-            }
+            FinanceApp(
+                themeMode = themeMode,
+                onThemeModeChange = { mode ->
+                    lifecycleScope.launch { themeSettingsStore.setThemeMode(mode) }
+                },
+            )
         }
     }
-}
-
-@Composable
-private fun ThemeMode.isDark(): Boolean = when (this) {
-    ThemeMode.LIGHT -> false
-    ThemeMode.DARK -> true
-    ThemeMode.SYSTEM -> isSystemInDarkTheme()
 }

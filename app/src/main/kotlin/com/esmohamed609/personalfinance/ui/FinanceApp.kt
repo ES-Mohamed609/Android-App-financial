@@ -1,0 +1,129 @@
+package com.esmohamed609.personalfinance.ui
+
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Palette
+import androidx.compose.material3.CenterAlignedTopAppBar
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.rememberNavController
+import com.esmohamed609.personalfinance.R
+import com.esmohamed609.personalfinance.core.designsystem.theme.FinanceManagerTheme
+import com.esmohamed609.personalfinance.core.model.ThemeMode
+import com.esmohamed609.personalfinance.core.navigation.TopLevelDestination
+import com.esmohamed609.personalfinance.core.navigation.navigateToTopLevel
+
+/**
+ * Root of the app: applies the theme for [themeMode] and shows the five-tab shell.
+ *
+ * @param onThemeModeChange called when the user picks a theme; the caller persists it and feeds the
+ * new value back through [themeMode].
+ */
+@Composable
+fun FinanceApp(
+    themeMode: ThemeMode,
+    onThemeModeChange: (ThemeMode) -> Unit,
+    modifier: Modifier = Modifier,
+    navController: NavHostController = rememberNavController(),
+) {
+    FinanceManagerTheme(darkTheme = themeMode.isDark()) {
+        FinanceAppShell(
+            themeMode = themeMode,
+            onThemeModeChange = onThemeModeChange,
+            navController = navController,
+            modifier = modifier,
+        )
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun FinanceAppShell(
+    themeMode: ThemeMode,
+    onThemeModeChange: (ThemeMode) -> Unit,
+    navController: NavHostController,
+    modifier: Modifier = Modifier,
+) {
+    val backStackEntry by navController.currentBackStackEntryAsState()
+    val currentDestination = TopLevelDestination.fromRoute(backStackEntry?.destination?.route)
+        ?: TopLevelDestination.START
+    var showThemePicker by rememberSaveable { mutableStateOf(false) }
+
+    Scaffold(
+        modifier = modifier,
+        containerColor = MaterialTheme.colorScheme.background,
+        topBar = {
+            CenterAlignedTopAppBar(
+                title = { Text(stringResource(currentDestination.ui.labelRes)) },
+                actions = {
+                    IconButton(
+                        onClick = { showThemePicker = true },
+                        modifier = Modifier.testTag(AppTestTags.THEME_BUTTON),
+                    ) {
+                        Icon(Icons.Outlined.Palette, contentDescription = stringResource(R.string.theme_picker_open))
+                    }
+                },
+                colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.background,
+                ),
+            )
+        },
+        bottomBar = {
+            NavigationBar {
+                TopLevelDestination.entries.forEach { destination ->
+                    val selected = destination == currentDestination
+                    val ui = destination.ui
+                    NavigationBarItem(
+                        selected = selected,
+                        onClick = { navController.navigateToTopLevel(destination) },
+                        icon = {
+                            Icon(
+                                imageVector = if (selected) ui.selectedIcon else ui.unselectedIcon,
+                                contentDescription = null,
+                            )
+                        },
+                        label = { Text(stringResource(ui.labelRes)) },
+                        modifier = Modifier.testTag(AppTestTags.navItem(destination)),
+                    )
+                }
+            }
+        },
+    ) { innerPadding ->
+        NavHost(
+            navController = navController,
+            startDestination = TopLevelDestination.START.route,
+            modifier = Modifier.padding(innerPadding),
+        ) {
+            TopLevelDestination.entries.forEach { destination ->
+                composable(destination.route) { PlaceholderScreen(destination) }
+            }
+        }
+    }
+
+    if (showThemePicker) {
+        ThemePickerSheet(
+            selected = themeMode,
+            onSelect = onThemeModeChange,
+            onDismissRequest = { showThemePicker = false },
+        )
+    }
+}
