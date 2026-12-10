@@ -72,6 +72,8 @@ A transfer moves money between two of the user's own accounts. It is stored only
 
 `purpose` records why the money moved (`TRANSFER`, `SAVINGS_DEPOSIT`, `SAVINGS_WITHDRAWAL`).
 Savings deposits and withdrawals are transfers too, so they are never income or expenses either.
+They are managed in the goal they belong to (Goals tab, rule 10) and are hidden from the transfer
+history, which lists only `TRANSFER` purposes.
 
 Transfers show in neutral colors without a + or − sign, because they are neither money in nor
 money out.
