@@ -37,7 +37,7 @@ as part of the normal unit tests:
 
 The PNGs land in `build/screenshots/<feature>/<screen>_<light|dark>.png`, and CI uploads that folder
 as the `screenshots` artifact on every run. Current folders: `1-design-system`, `2-navigation`,
-`3-wallets`, `4-income`.
+`3-wallets`, `4-income`, `9-recurring`.
 
 To add a feature's screens:
 
