@@ -4,6 +4,7 @@ import com.esmohamed609.personalfinance.core.model.recurring.RecurringOccurrence
 import com.esmohamed609.personalfinance.core.model.recurring.RecurringRule
 import com.esmohamed609.personalfinance.core.model.recurring.RecurringRuleDetails
 import com.esmohamed609.personalfinance.core.model.recurring.RecurringType
+import com.esmohamed609.personalfinance.core.domain.TransactionRunner
 import kotlinx.coroutines.flow.Flow
 import java.time.LocalDate
 
@@ -42,11 +43,6 @@ interface RecurringRepository {
     suspend fun countRulesForAccount(accountId: Long): Int
 }
 
-/** Runs [block] in one database transaction: everything in it is saved, or nothing is. */
-interface RecurringTransactionRunner {
-    suspend fun <T> inTransaction(block: suspend () -> T): T
-}
-
 /** Answers whether a category id is valid for a rule type. */
 fun interface RecurringCategoryLookup {
     /** The category's name, or null when it does not exist for [type]. */
@@ -80,7 +76,7 @@ sealed interface PostOutcome {
 enum class UnavailableReason { ACCOUNT_MISSING, ACCOUNT_ARCHIVED, CATEGORY_MISSING, CURRENCY_CHANGED }
 
 /**
- * Writes the income or expense for one occurrence. Called inside a [RecurringTransactionRunner]
+ * Writes the income or expense for one occurrence. Called inside a [TransactionRunner]
  * transaction together with the occurrence log entry, so both are saved or neither is.
  */
 fun interface RecurringTransactionPoster {

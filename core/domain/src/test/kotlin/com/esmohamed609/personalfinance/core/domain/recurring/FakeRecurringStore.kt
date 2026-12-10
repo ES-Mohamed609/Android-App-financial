@@ -4,6 +4,7 @@ import com.esmohamed609.personalfinance.core.model.recurring.RecurringOccurrence
 import com.esmohamed609.personalfinance.core.model.recurring.RecurringRule
 import com.esmohamed609.personalfinance.core.model.recurring.RecurringRuleDetails
 import com.esmohamed609.personalfinance.core.model.recurring.RecurringType
+import com.esmohamed609.personalfinance.core.domain.TransactionRunner
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
@@ -16,7 +17,7 @@ data class FakeTransaction(val id: Long, val request: RecurringPostRequest)
  * In-memory rules, occurrences and a ledger, with all-or-nothing transactions like Room's: a block
  * that throws leaves the store exactly as it was. Enforces the same uniqueness as the real tables.
  */
-class FakeRecurringStore : RecurringRepository, RecurringTransactionPoster, RecurringTransactionRunner,
+class FakeRecurringStore : RecurringRepository, RecurringTransactionPoster, TransactionRunner,
     RecurringCategoryLookup {
 
     private data class State(

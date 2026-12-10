@@ -1,5 +1,6 @@
 package com.esmohamed609.personalfinance.core.domain.recurring
 
+import com.esmohamed609.personalfinance.core.domain.TransactionRunner
 import com.esmohamed609.personalfinance.core.domain.TimeProvider
 import com.esmohamed609.personalfinance.core.domain.account.AccountHistorySource
 import com.esmohamed609.personalfinance.core.domain.account.AccountRepository
@@ -44,7 +45,7 @@ class RecurringUseCases(
             accounts: AccountRepository,
             categories: RecurringCategoryLookup,
             poster: RecurringTransactionPoster,
-            runner: RecurringTransactionRunner,
+            runner: TransactionRunner,
             runRequester: RecurringRunRequester = RecurringRunRequester.None,
             timeProvider: TimeProvider = TimeProvider.System,
             zone: () -> ZoneId = { ZoneId.systemDefault() },
@@ -128,7 +129,7 @@ class SaveRecurringRuleUseCase(
     private val repository: RecurringRepository,
     private val accounts: AccountRepository,
     private val categories: RecurringCategoryLookup,
-    private val runner: RecurringTransactionRunner,
+    private val runner: TransactionRunner,
     private val runRequester: RecurringRunRequester,
     private val clock: RecurringClock,
 ) {
@@ -242,7 +243,7 @@ class SaveRecurringRuleUseCase(
  */
 class SetRecurringRulePausedUseCase(
     private val repository: RecurringRepository,
-    private val runner: RecurringTransactionRunner,
+    private val runner: TransactionRunner,
     private val runRequester: RecurringRunRequester,
     private val clock: RecurringClock,
 ) {
@@ -270,7 +271,7 @@ class SetRecurringRulePausedUseCase(
  */
 class EndRecurringRuleUseCase(
     private val repository: RecurringRepository,
-    private val runner: RecurringTransactionRunner,
+    private val runner: TransactionRunner,
     private val clock: RecurringClock,
 ) {
     suspend operator fun invoke(id: Long): Boolean = runner.inTransaction {
@@ -295,7 +296,7 @@ sealed interface DeleteRecurringRuleResult {
 /** Deletes a rule that never recorded anything. */
 class DeleteRecurringRuleUseCase(
     private val repository: RecurringRepository,
-    private val runner: RecurringTransactionRunner,
+    private val runner: TransactionRunner,
 ) {
     suspend operator fun invoke(id: Long): DeleteRecurringRuleResult = runner.inTransaction {
         when {
@@ -323,7 +324,7 @@ sealed interface RetryOccurrenceResult {
 class RetryRecurringOccurrenceUseCase(
     private val repository: RecurringRepository,
     private val poster: RecurringTransactionPoster,
-    private val runner: RecurringTransactionRunner,
+    private val runner: TransactionRunner,
     private val clock: RecurringClock,
 ) {
     suspend operator fun invoke(occurrenceId: Long): RetryOccurrenceResult = runner.inTransaction {

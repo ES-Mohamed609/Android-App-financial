@@ -1,5 +1,6 @@
 package com.esmohamed609.personalfinance.core.domain.recurring
 
+import com.esmohamed609.personalfinance.core.domain.TransactionRunner
 import com.esmohamed609.personalfinance.core.model.recurring.OccurrenceStatus
 import com.esmohamed609.personalfinance.core.model.recurring.RecurringOccurrence
 import com.esmohamed609.personalfinance.core.model.recurring.RecurringRule
@@ -39,7 +40,7 @@ data class RecurringRunSummary(
 class RecurringTransactionProcessor(
     private val repository: RecurringRepository,
     private val poster: RecurringTransactionPoster,
-    private val runner: RecurringTransactionRunner,
+    private val runner: TransactionRunner,
     private val clock: RecurringClock,
     private val maxOccurrencesPerRun: Int = DEFAULT_MAX_PER_RUN,
 ) {

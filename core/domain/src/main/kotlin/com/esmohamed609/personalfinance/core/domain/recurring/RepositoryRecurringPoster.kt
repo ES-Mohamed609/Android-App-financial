@@ -1,31 +1,32 @@
 package com.esmohamed609.personalfinance.core.domain.recurring
 
+import com.esmohamed609.personalfinance.core.domain.TimeProvider
+import com.esmohamed609.personalfinance.core.domain.account.AccountBalances
 import com.esmohamed609.personalfinance.core.domain.account.AccountRepository
 import com.esmohamed609.personalfinance.core.domain.expense.ExpenseRepository
 import com.esmohamed609.personalfinance.core.domain.income.IncomeRepository
+import com.esmohamed609.personalfinance.core.domain.transfer.BalanceRule
 import com.esmohamed609.personalfinance.core.model.expense.Expense
 import com.esmohamed609.personalfinance.core.model.expense.Necessity
 import com.esmohamed609.personalfinance.core.model.income.Income
 import com.esmohamed609.personalfinance.core.model.recurring.RecurringType
-import com.esmohamed609.personalfinance.core.domain.TimeProvider
 
 /**
  * Records recurring income and expenses through the income and expense repositories, so generated
  * records are ordinary records: they show in Activity, count in balances and can be edited.
  *
  * Insufficient balance policy: an expense is not recorded when it would take the account below zero
- * (the same rule the transfer engine applies). Income is always recorded.
+ * ([BalanceRule], the same rule the transfer engine applies). Income is always recorded.
  *
- * Must run inside [RecurringTransactionRunner.inTransaction], so the balance check, the insert and
+ * Must run inside [com.esmohamed609.personalfinance.core.domain.TransactionRunner.inTransaction], so the balance check, the insert and
  * the occurrence log are one atomic step.
  *
- * @param balanceOf the account's current balance in minor units, or null if it does not exist.
  */
 class RepositoryRecurringPoster(
     private val accounts: AccountRepository,
     private val income: IncomeRepository,
     private val expenses: ExpenseRepository,
-    private val balanceOf: suspend (accountId: Long) -> Long?,
+    private val balances: AccountBalances,
     private val timeProvider: TimeProvider,
 ) : RecurringTransactionPoster, RecurringCategoryLookup {
 
@@ -59,9 +60,9 @@ class RepositoryRecurringPoster(
             RecurringType.EXPENSE -> {
                 val category = expenses.getCategory(request.categoryId)
                     ?: return PostOutcome.Unavailable(UnavailableReason.CATEGORY_MISSING)
-                val available = balanceOf(request.accountId)
+                val available = balances.balanceOf(request.accountId)
                     ?: return PostOutcome.Unavailable(UnavailableReason.ACCOUNT_MISSING)
-                if (available - request.amount < 0) {
+                if (!BalanceRule.allows(before = available, after = available - request.amount)) {
                     return PostOutcome.InsufficientBalance(available = available, required = request.amount)
                 }
                 val id = expenses.createExpense(

@@ -3,7 +3,9 @@ package com.esmohamed609.personalfinance.core.data.recurring
 import android.content.Context
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
+import com.esmohamed609.personalfinance.core.data.RoomTransactionRunner
 import com.esmohamed609.personalfinance.core.data.account.OfflineAccountRepository
+import com.esmohamed609.personalfinance.core.data.account.RoomAccountBalances
 import com.esmohamed609.personalfinance.core.data.expense.OfflineExpenseRepository
 import com.esmohamed609.personalfinance.core.data.income.OfflineIncomeRepository
 import com.esmohamed609.personalfinance.core.database.FinanceDatabase
@@ -67,10 +69,7 @@ class RecurringRoomTest {
             accounts = accounts,
             income = OfflineIncomeRepository(database.incomeDao(), database.incomeCategoryDao()),
             expenses = OfflineExpenseRepository(database.expenseDao(), database.expenseCategoryDao()),
-            balanceOf = { id ->
-                database.accountDao().observeAccountsWithBalance().first()
-                    .firstOrNull { it.account.id == id }?.currentBalance
-            },
+            balances = RoomAccountBalances(database.accountDao()),
             timeProvider = timeProvider,
         )
         useCases = RecurringUseCases.create(
@@ -78,7 +77,7 @@ class RecurringRoomTest {
             accounts = accounts,
             categories = poster,
             poster = poster,
-            runner = RoomRecurringTransactionRunner(database),
+            runner = RoomTransactionRunner(database),
             timeProvider = timeProvider,
             zone = { ZoneOffset.UTC },
         )
