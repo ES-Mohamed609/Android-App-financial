@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -31,6 +32,7 @@ import androidx.navigation.compose.rememberNavController
 import com.esmohamed609.personalfinance.R
 import com.esmohamed609.personalfinance.core.designsystem.theme.FinanceManagerTheme
 import com.esmohamed609.personalfinance.core.model.ThemeMode
+import com.esmohamed609.personalfinance.core.navigation.SecondaryDestination
 import com.esmohamed609.personalfinance.core.navigation.TopLevelDestination
 import com.esmohamed609.personalfinance.core.navigation.navigateToTopLevel
 
@@ -39,11 +41,12 @@ import com.esmohamed609.personalfinance.core.navigation.navigateToTopLevel
  *
  * @param onThemeModeChange called when the user picks a theme; the caller persists it and feeds the
  * new value back through [themeMode].
- * @param walletsContent the Wallets tab; when null a placeholder is shown (used by shell tests that
- * run without a database).
+ * @param walletsContent the Wallets tab, given a way to open the transfers screen; when null a
+ * placeholder is shown (used by shell tests that run without a database).
  * @param homeContent the Home dashboard, given a way to switch tabs; when null a placeholder is shown.
  * @param activityContent the Activity tab (income for now), given a way to switch tabs; when null a
  * placeholder is shown.
+ * @param transfersContent the transfers screen, opened from Wallets; when null a placeholder is shown.
  */
 @Composable
 fun FinanceApp(
@@ -51,8 +54,9 @@ fun FinanceApp(
     onThemeModeChange: (ThemeMode) -> Unit,
     modifier: Modifier = Modifier,
     navController: NavHostController = rememberNavController(),
-    walletsContent: (@Composable () -> Unit)? = null,
+    walletsContent: (@Composable (openTransfers: () -> Unit) -> Unit)? = null,
     activityContent: (@Composable (openTab: (TopLevelDestination) -> Unit) -> Unit)? = null,
+    transfersContent: (@Composable () -> Unit)? = null,
     homeContent: (@Composable (openTab: (TopLevelDestination) -> Unit) -> Unit)? = null,
 ) {
     FinanceManagerTheme(darkTheme = themeMode.isDark()) {
@@ -61,6 +65,7 @@ fun FinanceApp(
             onThemeModeChange = onThemeModeChange,
             walletsContent = walletsContent,
             activityContent = activityContent,
+            transfersContent = transfersContent,
             homeContent = homeContent,
             navController = navController,
             modifier = modifier,
@@ -74,13 +79,17 @@ private fun FinanceAppShell(
     themeMode: ThemeMode,
     onThemeModeChange: (ThemeMode) -> Unit,
     navController: NavHostController,
-    walletsContent: (@Composable () -> Unit)?,
+    walletsContent: (@Composable (openTransfers: () -> Unit) -> Unit)?,
     activityContent: (@Composable (openTab: (TopLevelDestination) -> Unit) -> Unit)?,
+    transfersContent: (@Composable () -> Unit)?,
     homeContent: (@Composable (openTab: (TopLevelDestination) -> Unit) -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
     val backStackEntry by navController.currentBackStackEntryAsState()
-    val currentDestination = TopLevelDestination.fromRoute(backStackEntry?.destination?.route)
+    val route = backStackEntry?.destination?.route
+    val secondary = SecondaryDestination.fromRoute(route)
+    val currentDestination = secondary?.parent
+        ?: TopLevelDestination.fromRoute(route)
         ?: TopLevelDestination.START
     var showThemePicker by rememberSaveable { mutableStateOf(false) }
 
@@ -89,7 +98,19 @@ private fun FinanceAppShell(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             CenterAlignedTopAppBar(
-                title = { Text(stringResource(currentDestination.ui.labelRes)) },
+                title = {
+                    Text(stringResource(if (secondary != null) secondary.titleRes else currentDestination.ui.labelRes))
+                },
+                navigationIcon = {
+                    if (secondary != null) {
+                        IconButton(
+                            onClick = { navController.popBackStack() },
+                            modifier = Modifier.testTag(AppTestTags.BACK_BUTTON),
+                        ) {
+                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.navigate_back))
+                        }
+                    }
+                },
                 actions = {
                     IconButton(
                         onClick = { showThemePicker = true },
@@ -137,13 +158,24 @@ private fun FinanceAppShell(
                                 homeContent { tab -> navController.navigateToTopLevel(tab) }
                             }
                         destination == TopLevelDestination.WALLETS && walletsContent != null ->
-                            TabContent(destination) { walletsContent() }
+                            TabContent(destination) {
+                                walletsContent { navController.navigate(SecondaryDestination.TRANSFERS.route) }
+                            }
                         destination == TopLevelDestination.ACTIVITY && activityContent != null ->
                             TabContent(destination) {
                                 activityContent { tab -> navController.navigateToTopLevel(tab) }
                             }
                         else -> PlaceholderScreen(destination)
                     }
+                }
+            }
+            composable(SecondaryDestination.TRANSFERS.route) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .testTag(AppTestTags.secondaryScreen(SecondaryDestination.TRANSFERS)),
+                ) {
+                    transfersContent?.invoke()
                 }
             }
         }
@@ -167,3 +199,8 @@ private fun TabContent(destination: TopLevelDestination, content: @Composable ()
             .testTag(AppTestTags.screen(destination)),
     ) { content() }
 }
+
+private val SecondaryDestination.titleRes: Int
+    get() = when (this) {
+        SecondaryDestination.TRANSFERS -> R.string.transfers_title
+    }

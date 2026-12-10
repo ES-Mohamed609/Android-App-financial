@@ -40,6 +40,8 @@ dependencies {
     api(project(":core:database"))
     implementation(project(":core:datastore"))
     implementation(libs.kotlinx.coroutines.android)
+    // withTransaction for RoomTransactionRunner.
+    implementation(libs.androidx.room.ktx)
 
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)

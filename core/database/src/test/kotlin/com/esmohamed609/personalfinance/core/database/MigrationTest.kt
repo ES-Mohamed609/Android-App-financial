@@ -97,4 +97,47 @@ class MigrationTest {
             database.close()
         }
     }
+
+    @Test
+    fun migrate3To4KeepsEveryBalanceAndAddsAnEmptyTransfersTable() = runTest {
+        helper.createDatabase(dbName, 3).use { db ->
+            db.execSQL(
+                """
+                INSERT INTO accounts (id, name, type, currency_code, opening_balance, created_at, icon, color, is_active, archived_at)
+                VALUES (3, 'Bank', 'BANK_ACCOUNT', 'EGP', 100000, 1700000000000, 'BANK', 4284572145, 1, NULL)
+                """.trimIndent(),
+            )
+            db.execSQL("INSERT INTO income_categories (id, name, default_key, is_archived) VALUES (1, 'Salary', 'SALARY', 0)")
+            db.execSQL(
+                """
+                INSERT INTO incomes (id, amount, currency_code, account_id, category_id, date, description, notes, created_at, updated_at)
+                VALUES (5, 50000, 'EGP', 3, 1, 20000, 'Pay', '', 1700000000000, 1700000000000)
+                """.trimIndent(),
+            )
+            db.execSQL("INSERT INTO expense_categories (id, name, default_key, is_archived) VALUES (1, 'Food', 'FOOD', 0)")
+            db.execSQL(
+                """
+                INSERT INTO expenses (id, amount, currency_code, account_id, category_id, date, necessity, description, notes, receipt_uri, created_at, updated_at)
+                VALUES (9, 20000, 'EGP', 3, 1, 20000, 'ESSENTIAL', 'Groceries', '', NULL, 1700000000000, 1700000000000)
+                """.trimIndent(),
+            )
+        }
+
+        // Validates the migrated schema against the version 4 export.
+        helper.runMigrationsAndValidate(dbName, 4, true).close()
+
+        val database = Room.databaseBuilder(
+            ApplicationProvider.getApplicationContext(),
+            FinanceDatabase::class.java,
+            dbName,
+        ).addCallback(FinanceDatabase.SeedCallback).allowMainThreadQueries().build()
+        try {
+            assertEquals(130000L, database.accountDao().observeAccountsWithBalance().first().single().currentBalance)
+            assertEquals(130000L, database.accountDao().balanceOf(3))
+            assertEquals(0, database.transferDao().countForAccount(3))
+            assertEquals(emptyList<Any>(), database.transferDao().getAll())
+        } finally {
+            database.close()
+        }
+    }
 }

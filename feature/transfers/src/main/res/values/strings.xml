@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="transfers_title">Transfers</string>
+    <string name="transfers_back">Back</string>
+    <string name="transfers_loading">Loading transfers…</string>
+    <string name="transfers_error_title">Couldn\'t load transfers</string>
+    <string name="transfers_error_message">Your transfers are safe. Try loading them again.</string>
+    <string name="transfers_retry">Try again</string>
+    <string name="transfers_empty_title">No transfers yet</string>
+    <string name="transfers_empty_message">Move money between your accounts. Transfers change where money sits, never your income or spending.</string>
+    <string name="transfers_need_accounts_title">Add another account</string>
+    <string name="transfers_need_accounts_message">A transfer needs two active accounts in the same currency.</string>
+    <string name="transfers_new">New transfer</string>
+    <string name="transfers_today">Today</string>
+    <string name="transfers_yesterday">Yesterday</string>
+    <string name="transfers_route">%1$s → %2$s</string>
+    <string name="transfers_archived_account">%1$s (archived)</string>
+    <string name="transfers_purpose_savings_deposit">Savings deposit</string>
+    <string name="transfers_purpose_savings_withdrawal">Savings withdrawal</string>
+    <string name="transfers_count">%1$d transfers</string>
+
+    <string name="details_title">Transfer</string>
+    <string name="details_from">From</string>
+    <string name="details_to">To</string>
+    <string name="details_date">Date</string>
+    <string name="details_notes">Notes</string>
+    <string name="details_no_notes">No notes</string>
+    <string name="details_edit">Edit</string>
+    <string name="details_delete">Delete</string>
+
+    <string name="delete_title">Delete this transfer?</string>
+    <string name="delete_message">%1$s goes back to %2$s and is taken out of %3$s.</string>
+    <string name="delete_confirm">Delete</string>
+    <string name="delete_cancel">Cancel</string>
+
+    <string name="editor_new_title">New transfer</string>
+    <string name="editor_edit_title">Edit transfer</string>
+    <string name="editor_close">Close</string>
+    <string name="editor_save">Save</string>
+    <string name="editor_save_new">Transfer money</string>
+    <string name="editor_save_edit">Save changes</string>
+    <string name="editor_amount">Amount</string>
+    <string name="editor_from">From</string>
+    <string name="editor_to">To</string>
+    <string name="editor_swap">Swap accounts</string>
+    <string name="editor_account_balance">Balance %1$s</string>
+    <string name="editor_date">Date</string>
+    <string name="editor_date_pick">Pick a date</string>
+    <string name="editor_notes">Notes</string>
+    <string name="editor_notes_placeholder">What is this transfer for?</string>
+    <string name="editor_counter">%1$d / %2$d</string>
+    <string name="editor_too_long">Keep it under %1$d characters</string>
+    <string name="editor_ok">OK</string>
+    <string name="editor_cancel">Cancel</string>
+    <string name="editor_after">After this transfer</string>
+    <string name="editor_after_line">%1$s: %2$s</string>
+
+    <string name="editor_amount_blank">Enter an amount</string>
+    <string name="editor_amount_invalid">Enter a number, like 1250.50</string>
+    <string name="editor_amount_not_positive">The amount must be more than zero</string>
+    <string name="editor_amount_too_large">That amount is too large</string>
+    <string name="editor_amount_decimals">%1$s allows %2$d decimal places</string>
+    <string name="editor_from_missing">Choose the account to take money from</string>
+    <string name="editor_to_missing">Choose the account to put money into</string>
+    <string name="editor_same_account">Choose two different accounts</string>
+    <string name="editor_from_archived">That account is archived. Choose another one.</string>
+    <string name="editor_to_archived">That account is archived. Choose another one.</string>
+    <string name="editor_currency_mismatch">Both accounts must use the same currency</string>
+    <string name="editor_date_future">The date can\'t be in the future</string>
+    <string name="editor_insufficient">%1$s has %2$s. This change needs %3$s.</string>
+    <string name="editor_failed">Nothing was saved because of a storage error. Try again.</string>
+
+    <string name="message_created">Transfer saved</string>
+    <string name="message_updated">Transfer updated</string>
+    <string name="message_deleted">Transfer deleted</string>
+    <string name="message_undo">Undo</string>
+    <string name="message_restore_failed">Couldn\'t restore the transfer</string>
+    <string name="message_not_found">That transfer no longer exists</string>
+    <string name="message_failed">Nothing changed because of a storage error. Try again.</string>
+    <string name="message_delete_blocked">Can\'t delete: %1$s would drop below zero. It has %2$s.</string>
+</resources>

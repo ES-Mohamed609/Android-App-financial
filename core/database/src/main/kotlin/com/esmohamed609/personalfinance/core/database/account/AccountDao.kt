@@ -11,9 +11,12 @@ import kotlinx.coroutines.flow.Flow
 interface AccountDao {
 
     /**
-     * Every account with its current balance: the opening balance plus all of its income minus all
-     * of its expenses, summed in SQLite as 64-bit integers (exact minor units). Archived accounts
-     * keep their records in the sum. Transfers will add and subtract here once they exist.
+     * Every account with its current balance:
+     *
+     *     opening balance + income − expenses − transfers out + transfers in
+     *
+     * summed in SQLite as 64-bit integers (exact minor units). Archived accounts keep their records
+     * in the sum. Must stay identical to [balanceOf]; see docs/financial-rules.md.
      */
     @Query(
         """
@@ -26,12 +29,38 @@ interface AccountDao {
             - COALESCE(
                 (SELECT SUM(expenses.amount) FROM expenses WHERE expenses.account_id = accounts.id),
                 0
+            )
+            - COALESCE(
+                (SELECT SUM(transfers.amount) FROM transfers WHERE transfers.from_account_id = accounts.id),
+                0
+            )
+            + COALESCE(
+                (SELECT SUM(transfers.amount) FROM transfers WHERE transfers.to_account_id = accounts.id),
+                0
             ) AS current_balance
         FROM accounts
         ORDER BY is_active DESC, created_at ASC, id ASC
         """,
     )
     fun observeAccountsWithBalance(): Flow<List<AccountWithBalanceRow>>
+
+    /**
+     * One account's current balance, with the same formula as [observeAccountsWithBalance]; null
+     * when the account doesn't exist. Inside a transaction it sees that transaction's own writes,
+     * which is what the transfer engine's balance checks rely on.
+     */
+    @Query(
+        """
+        SELECT accounts.opening_balance
+            + COALESCE((SELECT SUM(incomes.amount) FROM incomes WHERE incomes.account_id = accounts.id), 0)
+            - COALESCE((SELECT SUM(expenses.amount) FROM expenses WHERE expenses.account_id = accounts.id), 0)
+            - COALESCE((SELECT SUM(transfers.amount) FROM transfers WHERE transfers.from_account_id = accounts.id), 0)
+            + COALESCE((SELECT SUM(transfers.amount) FROM transfers WHERE transfers.to_account_id = accounts.id), 0)
+        FROM accounts
+        WHERE accounts.id = :id
+        """,
+    )
+    suspend fun balanceOf(id: Long): Long?
 
     @Query("SELECT * FROM accounts ORDER BY created_at ASC, id ASC")
     suspend fun getAccounts(): List<AccountEntity>
