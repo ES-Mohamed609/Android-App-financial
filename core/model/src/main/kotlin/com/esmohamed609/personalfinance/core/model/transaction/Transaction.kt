@@ -46,6 +46,8 @@ data class TransactionItem(
     val accountIsActive: Boolean,
     val categoryId: Long,
     val categoryName: String,
+    /** Storage key of a built-in category (e.g. "FOOD" or "SALARY"), null for custom ones. */
+    val categoryDefaultKey: String? = null,
     val date: LocalDate,
     val description: String,
     val notes: String,

@@ -46,6 +46,8 @@ dependencies {
     implementation(project(":feature:wallets"))
     implementation(project(":feature:income"))
     implementation(project(":feature:transfers"))
+    implementation(project(":feature:expense"))
+    implementation(project(":feature:activity"))
 
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)
@@ -62,5 +64,6 @@ dependencies {
     testImplementation(libs.androidx.test.ext.junit)
     testImplementation(libs.androidx.compose.ui.test.junit4)
     testImplementation(libs.robolectric)
+    testImplementation(project(":core:screenshot"))
     debugImplementation(libs.androidx.compose.ui.test.manifest)
 }

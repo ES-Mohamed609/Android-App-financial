@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Editor -->
+    <string name="expense_editor_new_title">New expense</string>
+    <string name="expense_editor_edit_title">Edit expense</string>
+    <string name="expense_editor_close">Close</string>
+    <string name="expense_editor_save">Save</string>
+    <string name="expense_editor_save_new">Add expense</string>
+    <string name="expense_editor_save_edit">Save changes</string>
+    <string name="expense_editor_delete">Delete expense</string>
+    <string name="expense_editor_amount">Amount spent</string>
+    <string name="expense_editor_amount_blank">Enter an amount</string>
+    <string name="expense_editor_amount_invalid">Enter a number, such as 125.50</string>
+    <string name="expense_editor_amount_not_positive">An expense must be more than zero</string>
+    <string name="expense_editor_amount_too_large">That amount is too large</string>
+    <string name="expense_editor_amount_decimals">%1$s allows up to %2$d decimal places</string>
+    <string name="expense_editor_category">Category</string>
+    <string name="expense_editor_category_manage">Manage</string>
+    <string name="expense_editor_category_new">New category</string>
+    <string name="expense_editor_category_missing">Choose what this expense was for</string>
+    <string name="expense_editor_category_archived">This category was removed. Choose another one.</string>
+    <string name="expense_editor_necessity">Type of spending</string>
+    <string name="expense_editor_necessity_missing">Choose essential or optional</string>
+    <string name="expense_essential">Essential</string>
+    <string name="expense_optional">Optional</string>
+    <string name="expense_essential_hint">Needed: rent, bills, groceries, health</string>
+    <string name="expense_optional_hint">A choice: eating out, hobbies, extras</string>
+    <string name="expense_editor_account">Paid from</string>
+    <string name="expense_editor_account_missing">Choose the account the money came from</string>
+    <string name="expense_editor_account_archived">This account is archived. Choose an active account.</string>
+    <string name="expense_editor_account_balance">Balance %s</string>
+    <string name="expense_editor_overdraft">This takes %1$s below zero, to %2$s. You can still save it.</string>
+    <string name="expense_editor_date">Date spent</string>
+    <string name="expense_editor_date_future">The date can\'t be in the future</string>
+    <string name="expense_editor_date_pick">Pick a date</string>
+    <string name="expense_today">Today</string>
+    <string name="expense_yesterday">Yesterday</string>
+    <string name="expense_editor_description">Description</string>
+    <string name="expense_editor_description_placeholder">e.g. Weekly groceries</string>
+    <string name="expense_editor_notes">Notes</string>
+    <string name="expense_editor_notes_placeholder">Anything worth remembering</string>
+    <string name="expense_editor_counter">%1$d / %2$d</string>
+    <string name="expense_editor_too_long">Use %d characters or fewer</string>
+    <string name="expense_editor_receipt">Receipt</string>
+    <string name="expense_editor_receipt_add">Attach a receipt photo</string>
+    <string name="expense_editor_receipt_replace">Replace</string>
+    <string name="expense_editor_receipt_remove">Remove</string>
+    <string name="expense_editor_receipt_loading">Saving the receipt…</string>
+    <string name="expense_editor_receipt_image">Receipt photo</string>
+    <string name="expense_archived_account">%s (archived)</string>
+    <string name="expense_cancel">Cancel</string>
+    <string name="expense_ok">OK</string>
+
+    <string name="expense_delete_title">Delete this expense?</string>
+    <string name="expense_delete_message">The amount goes back to the account balance. You can undo right after.</string>
+    <string name="expense_delete_confirm">Delete</string>
+
+    <!-- Categories -->
+    <string name="expense_category_manager_title">Expense categories</string>
+    <string name="expense_category_manager_note">Built-in categories can\'t be removed. Removing a category you\'ve used hides it from the form and keeps it on past expenses.</string>
+    <string name="expense_category_built_in">Built-in</string>
+    <string name="expense_category_rename">Rename %s</string>
+    <string name="expense_category_remove">Remove %s</string>
+    <string name="expense_category_add">Add category</string>
+    <string name="expense_category_dialog_new">New category</string>
+    <string name="expense_category_dialog_rename">Rename category</string>
+    <string name="expense_category_name">Name</string>
+    <string name="expense_category_name_placeholder">e.g. Gym</string>
+    <string name="expense_category_name_blank">Enter a name</string>
+    <string name="expense_category_name_too_long">Use %d characters or fewer</string>
+    <string name="expense_category_name_duplicate">A category with this name already exists</string>
+    <string name="expense_category_name_built_in">Built-in categories can\'t be renamed</string>
+
+    <!-- Messages -->
+    <string name="expense_message_added">Expense added</string>
+    <string name="expense_message_updated">Expense updated</string>
+    <string name="expense_message_deleted">Expense deleted</string>
+    <string name="expense_message_undo">Undo</string>
+    <string name="expense_message_restore_failed">Couldn\'t restore the expense because its account or category was removed</string>
+    <string name="expense_message_not_found">That expense no longer exists</string>
+    <string name="expense_message_category_deleted">%s removed</string>
+    <string name="expense_message_category_archived">%s hidden. Past expenses keep it.</string>
+    <string name="expense_message_receipt_failed">Couldn\'t attach that image. Try another one.</string>
+</resources>
