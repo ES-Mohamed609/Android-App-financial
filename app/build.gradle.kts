@@ -51,6 +51,7 @@ dependencies {
     implementation(project(":core:data"))
     implementation(project(":feature:wallets"))
     implementation(project(":feature:income"))
+    implementation(project(":feature:recurring"))
     implementation(project(":feature:transfers"))
     implementation(project(":feature:expense"))
     implementation(project(":feature:activity"))
@@ -64,6 +65,7 @@ dependencies {
     implementation(libs.androidx.compose.material.icons.extended)
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
+    implementation(libs.androidx.work.runtime.ktx)
     debugImplementation(libs.androidx.compose.ui.tooling)
 
     testImplementation(platform(libs.androidx.compose.bom))
@@ -71,6 +73,9 @@ dependencies {
     testImplementation(libs.androidx.test.ext.junit)
     testImplementation(libs.androidx.compose.ui.test.junit4)
     testImplementation(libs.robolectric)
+    testImplementation(libs.androidx.work.testing)
+    testImplementation(libs.androidx.test.core)
+    testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(project(":core:screenshot"))
     debugImplementation(libs.androidx.compose.ui.test.manifest)
 }

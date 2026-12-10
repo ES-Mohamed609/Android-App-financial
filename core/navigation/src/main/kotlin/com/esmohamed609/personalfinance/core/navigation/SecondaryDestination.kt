@@ -6,6 +6,7 @@ package com.esmohamed609.personalfinance.core.navigation
  */
 enum class SecondaryDestination(override val route: String, val parent: TopLevelDestination) : NavigationDestination {
     TRANSFERS("transfers", TopLevelDestination.WALLETS),
+    RECURRING("recurring", TopLevelDestination.ACTIVITY),
     ;
 
     companion object {

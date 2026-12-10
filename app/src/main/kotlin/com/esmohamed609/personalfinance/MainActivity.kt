@@ -22,11 +22,15 @@ import com.esmohamed609.personalfinance.feature.home.HomeRoute
 import com.esmohamed609.personalfinance.feature.home.HomeViewModel
 import com.esmohamed609.personalfinance.feature.income.IncomeOverlays
 import com.esmohamed609.personalfinance.feature.income.IncomeViewModel
+import com.esmohamed609.personalfinance.feature.recurring.CategoryOption
+import com.esmohamed609.personalfinance.feature.recurring.RecurringRoute
+import com.esmohamed609.personalfinance.feature.recurring.RecurringViewModel
 import com.esmohamed609.personalfinance.feature.transfers.TransfersRoute
 import com.esmohamed609.personalfinance.feature.transfers.TransfersViewModel
 import com.esmohamed609.personalfinance.feature.wallets.WalletsRoute
 import com.esmohamed609.personalfinance.feature.wallets.WalletsViewModel
 import com.esmohamed609.personalfinance.ui.FinanceApp
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
@@ -99,6 +103,23 @@ class MainActivity : ComponentActivity() {
                     )
                     IncomeOverlays(viewModel = incomeViewModel, snackbarHostState = snackbarHostState)
                     ExpenseOverlays(viewModel = expenseViewModel, snackbarHostState = snackbarHostState)
+                },
+                recurringContent = { openTab ->
+                    RecurringRoute(
+                        viewModel = viewModel(
+                            factory = RecurringViewModel.factory(
+                                recurring = container.recurringUseCases,
+                                accounts = container.accountUseCases,
+                                incomeCategories = container.incomeUseCases.observeCategories().map { list ->
+                                    list.map { CategoryOption(it.id, it.name, it.defaultKey?.name, it.isArchived) }
+                                },
+                                expenseCategories = container.expenseUseCases.observeCategories().map { list ->
+                                    list.map { CategoryOption(it.id, it.name, it.defaultKey?.name, it.isArchived) }
+                                },
+                            ),
+                        ),
+                        onOpenWallets = { openTab(TopLevelDestination.WALLETS) },
+                    )
                 },
             )
         }
