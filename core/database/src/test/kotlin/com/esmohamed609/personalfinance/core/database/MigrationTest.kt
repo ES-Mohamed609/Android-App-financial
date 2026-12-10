@@ -176,5 +176,17 @@ class MigrationTest {
                 assertEquals(1, cursor.getInt(0))
             }
         }
+
+        // Opening with the real database checks the exported identity hash against the generated one.
+        val database = Room.databaseBuilder(
+            ApplicationProvider.getApplicationContext(),
+            FinanceDatabase::class.java,
+            dbName,
+        ).addCallback(FinanceDatabase.SeedCallback).allowMainThreadQueries().build()
+        try {
+            assertEquals(1, database.recurringDao().occurrenceCount(1))
+        } finally {
+            database.close()
+        }
     }
 }
