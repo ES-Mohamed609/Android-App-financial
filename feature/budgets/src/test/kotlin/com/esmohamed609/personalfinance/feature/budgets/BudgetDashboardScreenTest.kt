@@ -1,6 +1,7 @@
 package com.esmohamed609.personalfinance.feature.budgets
 
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
@@ -12,6 +13,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.esmohamed609.personalfinance.core.designsystem.theme.FinanceManagerTheme
 import org.junit.Assert.assertEquals
@@ -86,7 +88,8 @@ class BudgetDashboardScreenTest {
 
         composeRule.onNode(hasScrollableList()).performScrollToNode(hasTestTag(BudgetTestTags.item(food)))
         composeRule.onNodeWithTag(BudgetTestTags.progress(food)).assert(progress(0.91f))
-        composeRule.onNodeWithTag(BudgetTestTags.item(food)).performClick()
+        // The Add budget button floats over the list, so trigger the card's click action directly.
+        composeRule.onNodeWithTag(BudgetTestTags.item(food)).performSemanticsAction(SemanticsActions.OnClick)
         assertEquals(listOf("open:Food"), events)
 
         val entertainment = PreviewBudgetCategories.Entertainment.id
