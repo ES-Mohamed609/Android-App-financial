@@ -7,6 +7,9 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.esmohamed609.personalfinance.core.designsystem.theme.FinanceManagerTheme
@@ -53,6 +56,7 @@ class ActivityScreenTest {
         composeRule.onNodeWithTag(ActivityTestTags.SUMMARY_SPENT)
             .assertTextContains(Money.format(result.summary.spent, "EGP"))
         val expense = result.items.first { it.kind == TransactionKind.EXPENSE }
+        composeRule.onNodeWithTag(ActivityTestTags.LIST).performScrollToNode(hasTestTag(ActivityTestTags.item(expense)))
         composeRule.onNodeWithTag(ActivityTestTags.item(expense)).assertIsDisplayed()
         val income = result.items.first { it.kind == TransactionKind.INCOME }
         composeRule.onNodeWithTag(ActivityTestTags.LIST).performScrollToNode(hasTestTag(ActivityTestTags.item(income)))
@@ -69,7 +73,9 @@ class ActivityScreenTest {
         composeRule.onNodeWithTag(ActivityTestTags.ADD_INCOME).performClick()
         composeRule.onNodeWithTag(ActivityTestTags.FILTER_TYPE).performClick()
         val first = result.items.first()
-        composeRule.onNodeWithTag(ActivityTestTags.item(first)).performClick()
+        composeRule.onNodeWithTag(ActivityTestTags.LIST).performScrollToNode(hasTestTag(ActivityTestTags.item(first)))
+        // A semantics click, because the row may sit under the add buttons after scrolling.
+        composeRule.onNodeWithTag(ActivityTestTags.item(first)).performSemanticsAction(SemanticsActions.OnClick)
 
         assertEquals(listOf("addExpense", "addIncome", "filter:TYPE", "item:${first.kind}:${first.id}"), events)
     }
@@ -98,10 +104,10 @@ class ActivityScreenTest {
             }
         }
         composeRule.onNodeWithText(item.description).assertIsDisplayed()
-        composeRule.onNodeWithText(item.notes).assertIsDisplayed()
-        composeRule.onNodeWithText("Essential").assertIsDisplayed()
-        composeRule.onNodeWithTag(TransactionDetailsTestTags.EDIT).performClick()
-        composeRule.onNodeWithTag(TransactionDetailsTestTags.DELETE).performClick()
+        composeRule.onNodeWithText(item.notes).performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("Essential").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithTag(TransactionDetailsTestTags.EDIT).performScrollTo().performClick()
+        composeRule.onNodeWithTag(TransactionDetailsTestTags.DELETE).performScrollTo().performClick()
         assertEquals(listOf("edit", "delete"), events)
     }
 }
