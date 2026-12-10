@@ -68,6 +68,7 @@ Income is the first record type that references an account. It lives in the Acti
 - `core:database` — `income_categories` and `incomes` tables (`FinanceDatabase` v2, auto-migrated from v1). Both foreign keys use `RESTRICT`. Built-in categories are seeded with `INSERT OR IGNORE` on every open. `AccountDao.observeAccountsWithBalance` adds each account's income to its opening balance in SQL.
 - `core:data` — `OfflineIncomeRepository`.
 - `feature:income` — `IncomeViewModel`, the income list (search, date/source/account filters, summary), the full-screen income form and the source manager.
+- `feature:transfers` — `TransfersViewModel`, the transfer history, the transfer form (source, destination, amount, date, notes, balance preview) and the details sheet with edit, delete and undo. Opened from Wallets. All money movement goes through `core:domain` `TransferEngine`; the rules are in [docs/financial-rules.md](docs/financial-rules.md).
 
 Removing a custom source that has income archives it: it disappears from the form but stays on past income and in filters. Built-in sources can't be removed or renamed.
 

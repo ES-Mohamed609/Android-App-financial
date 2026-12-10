@@ -117,6 +117,8 @@ class FakeLedger {
     val runner = object : TransactionRunner {
         private var depth = 0
 
+        override val isInTransaction: Boolean get() = depth > 0
+
         override suspend fun <T> inTransaction(block: suspend () -> T): T {
             if (depth > 0) return block()
             transactionsStarted++

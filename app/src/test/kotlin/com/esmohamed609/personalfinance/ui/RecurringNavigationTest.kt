@@ -9,6 +9,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.esmohamed609.personalfinance.core.model.ThemeMode
+import com.esmohamed609.personalfinance.core.navigation.SecondaryDestination
 import com.esmohamed609.personalfinance.core.navigation.TopLevelDestination
 import org.junit.Before
 import org.junit.Rule
@@ -39,7 +40,7 @@ class RecurringNavigationTest {
         composeRule.onNodeWithTag(AppTestTags.navItem(TopLevelDestination.ACTIVITY)).performClick()
         composeRule.onNodeWithTag(AppTestTags.RECURRING_BUTTON).performClick()
 
-        composeRule.onNodeWithTag(AppTestTags.RECURRING_SCREEN).assertIsDisplayed()
+        composeRule.onNodeWithTag(AppTestTags.secondaryScreen(SecondaryDestination.RECURRING)).assertIsDisplayed()
         composeRule.onNodeWithText("Recurring content").assertIsDisplayed()
         composeRule.onNodeWithTag(AppTestTags.navItem(TopLevelDestination.ACTIVITY)).assertIsSelected()
 

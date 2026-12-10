@@ -11,4 +11,6 @@ import com.esmohamed609.personalfinance.core.domain.TransactionRunner
  */
 class RoomTransactionRunner(private val database: FinanceDatabase) : TransactionRunner {
     override suspend fun <T> inTransaction(block: suspend () -> T): T = database.withTransaction { block() }
+
+    override val isInTransaction: Boolean get() = database.inTransaction()
 }
