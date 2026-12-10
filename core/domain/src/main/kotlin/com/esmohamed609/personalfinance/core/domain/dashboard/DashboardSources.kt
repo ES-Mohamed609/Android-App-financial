@@ -1,5 +1,6 @@
 package com.esmohamed609.personalfinance.core.domain.dashboard
 
+import com.esmohamed609.personalfinance.core.domain.expense.ExpenseRepository
 import com.esmohamed609.personalfinance.core.domain.income.IncomeRepository
 import com.esmohamed609.personalfinance.core.model.dashboard.BudgetUsage
 import com.esmohamed609.personalfinance.core.model.dashboard.DashboardEntry
@@ -58,6 +59,27 @@ class IncomeDashboardSource(private val repository: IncomeRepository) : Dashboar
                     category = details.category.name,
                     accountName = details.accountName,
                     createdAt = income.createdAt,
+                )
+            }
+        }
+}
+
+/** Expenses for the dashboard: every row is real spending. */
+class ExpenseDashboardSource(private val repository: ExpenseRepository) : DashboardEntrySource {
+    override fun observeEntries(): Flow<List<DashboardEntry>> =
+        repository.observeExpenseDetails().map { list ->
+            list.map { details ->
+                val expense = details.expense
+                DashboardEntry(
+                    key = "expense:${expense.id}",
+                    kind = DashboardEntryKind.EXPENSE,
+                    amount = expense.amount,
+                    currencyCode = expense.currencyCode,
+                    date = expense.date,
+                    title = expense.description.ifBlank { details.category.name },
+                    category = details.category.name,
+                    accountName = details.accountName,
+                    createdAt = expense.createdAt,
                 )
             }
         }
