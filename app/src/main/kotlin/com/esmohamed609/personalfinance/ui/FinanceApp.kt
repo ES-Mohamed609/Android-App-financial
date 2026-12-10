@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -31,7 +32,9 @@ import androidx.navigation.compose.rememberNavController
 import com.esmohamed609.personalfinance.R
 import com.esmohamed609.personalfinance.core.designsystem.theme.FinanceManagerTheme
 import com.esmohamed609.personalfinance.core.model.ThemeMode
+import com.esmohamed609.personalfinance.core.navigation.SecondaryDestination
 import com.esmohamed609.personalfinance.core.navigation.TopLevelDestination
+import com.esmohamed609.personalfinance.core.navigation.navigateTo
 import com.esmohamed609.personalfinance.core.navigation.navigateToTopLevel
 
 /**
@@ -43,6 +46,9 @@ import com.esmohamed609.personalfinance.core.navigation.navigateToTopLevel
  * run without a database).
  * @param activityContent the Activity tab (income for now), given a way to switch tabs; when null a
  * placeholder is shown.
+ * @param reportsContent the Reports tab, given a way to open the Budget Dashboard; when null a
+ * placeholder is shown.
+ * @param budgetsContent the Budget Dashboard, opened over Reports; when null the route isn't added.
  */
 @Composable
 fun FinanceApp(
@@ -52,6 +58,8 @@ fun FinanceApp(
     navController: NavHostController = rememberNavController(),
     walletsContent: (@Composable () -> Unit)? = null,
     activityContent: (@Composable (openTab: (TopLevelDestination) -> Unit) -> Unit)? = null,
+    reportsContent: (@Composable (openBudgets: () -> Unit) -> Unit)? = null,
+    budgetsContent: (@Composable () -> Unit)? = null,
 ) {
     FinanceManagerTheme(darkTheme = themeMode.isDark()) {
         FinanceAppShell(
@@ -59,6 +67,8 @@ fun FinanceApp(
             onThemeModeChange = onThemeModeChange,
             walletsContent = walletsContent,
             activityContent = activityContent,
+            reportsContent = reportsContent,
+            budgetsContent = budgetsContent,
             navController = navController,
             modifier = modifier,
         )
@@ -73,10 +83,16 @@ private fun FinanceAppShell(
     navController: NavHostController,
     walletsContent: (@Composable () -> Unit)?,
     activityContent: (@Composable (openTab: (TopLevelDestination) -> Unit) -> Unit)?,
+    reportsContent: (@Composable (openBudgets: () -> Unit) -> Unit)?,
+    budgetsContent: (@Composable () -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
     val backStackEntry by navController.currentBackStackEntryAsState()
-    val currentDestination = TopLevelDestination.fromRoute(backStackEntry?.destination?.route)
+    val route = backStackEntry?.destination?.route
+    val secondary = SecondaryDestination.fromRoute(route)
+    // A secondary screen keeps its parent tab selected.
+    val currentDestination = secondary?.parent
+        ?: TopLevelDestination.fromRoute(route)
         ?: TopLevelDestination.START
     var showThemePicker by rememberSaveable { mutableStateOf(false) }
 
@@ -85,7 +101,21 @@ private fun FinanceAppShell(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             CenterAlignedTopAppBar(
-                title = { Text(stringResource(currentDestination.ui.labelRes)) },
+                title = {
+                    Text(
+                        if (secondary != null) stringResource(secondary.titleRes) else stringResource(currentDestination.ui.labelRes),
+                    )
+                },
+                navigationIcon = {
+                    if (secondary != null) {
+                        IconButton(
+                            onClick = { navController.popBackStack() },
+                            modifier = Modifier.testTag(AppTestTags.BACK_BUTTON),
+                        ) {
+                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.navigate_back))
+                        }
+                    }
+                },
                 actions = {
                     IconButton(
                         onClick = { showThemePicker = true },
@@ -134,8 +164,21 @@ private fun FinanceAppShell(
                             TabContent(destination) {
                                 activityContent { tab -> navController.navigateToTopLevel(tab) }
                             }
+                        destination == TopLevelDestination.REPORTS && reportsContent != null ->
+                            TabContent(destination) {
+                                reportsContent { navController.navigateTo(SecondaryDestination.BUDGETS) }
+                            }
                         else -> PlaceholderScreen(destination)
                     }
+                }
+            }
+            if (budgetsContent != null) {
+                composable(SecondaryDestination.BUDGETS.route) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .testTag(AppTestTags.secondaryScreen(SecondaryDestination.BUDGETS)),
+                    ) { budgetsContent() }
                 }
             }
         }
