@@ -2,6 +2,7 @@ package com.esmohamed609.personalfinance.feature.income
 
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -85,6 +86,8 @@ class IncomeScreenTest {
 
         composeRule.onNodeWithTag(IncomeTestTags.SUMMARY).assertIsDisplayed()
         composeRule.onNodeWithText("Total income").assertIsDisplayed()
+        // The summary card fills most of the small test screen, so scroll to the first day header.
+        composeRule.onNodeWithTag(IncomeTestTags.LIST).performScrollToNode(hasText("Today"))
         composeRule.onNodeWithText("Today").assertIsDisplayed()
 
         composeRule.onNodeWithTag(IncomeTestTags.LIST).performScrollToNode(hasTestTag(IncomeTestTags.item(3)))
