@@ -52,6 +52,7 @@ dependencies {
     implementation(project(":feature:wallets"))
     implementation(project(":feature:income"))
     implementation(project(":feature:home"))
+    implementation(project(":feature:reports"))
 
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)

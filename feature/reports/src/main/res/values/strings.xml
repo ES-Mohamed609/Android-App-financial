@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- States -->
+    <string name="reports_loading">Building your reports…</string>
+    <string name="reports_error_title">Couldn\'t build your reports</string>
+    <string name="reports_error_message">Something went wrong while reading your records. Your data is safe on this device.</string>
+    <string name="reports_retry">Try again</string>
+    <string name="reports_empty_title">Nothing to report yet</string>
+    <string name="reports_empty_message">Add an account and record some income or spending. Your charts and insights will appear here.</string>
+    <string name="reports_empty_action">Go to Wallets</string>
+    <string name="reports_no_activity">No income or spending in this period. Balances and trends still use your full history.</string>
+    <string name="reports_chart_no_data">No data for this period</string>
+
+    <!-- Period -->
+    <string name="reports_period_week">Weekly</string>
+    <string name="reports_period_month">Monthly</string>
+    <string name="reports_period_quarter">Quarterly</string>
+    <string name="reports_period_year">Yearly</string>
+    <string name="reports_period_custom">Custom</string>
+    <string name="reports_period_previous">Previous period</string>
+    <string name="reports_period_next">Next period</string>
+    <string name="reports_period_edit_custom">Change dates</string>
+    <string name="reports_custom_title">Choose report dates</string>
+    <string name="reports_custom_apply">Apply</string>
+    <string name="reports_custom_cancel">Cancel</string>
+    <string name="reports_currency_note">Each currency is reported separately. Amounts are never converted.</string>
+
+    <!-- Metrics -->
+    <string name="metric_net_worth">Net worth</string>
+    <string name="metric_net_worth_as_of">As of %1$s</string>
+    <string name="metric_total_income">Total income</string>
+    <string name="metric_total_expenses">Total expenses</string>
+    <string name="metric_net_savings">Net savings</string>
+    <string name="metric_savings_rate">Savings rate</string>
+    <string name="metric_average_daily">Avg. daily spending</string>
+    <string name="metric_top_category">Highest spending</string>
+    <string name="metric_best_month">Best saving month</string>
+    <string name="metric_monthly_change">Monthly change</string>
+    <string name="metric_vs_previous">%1$s vs previous</string>
+    <string name="metric_no_previous">No previous data</string>
+    <string name="metric_none">None yet</string>
+    <string name="metric_over_days">Over %1$d days so far</string>
+    <string name="metric_of_income">Of income saved</string>
+    <string name="metric_no_income">No income this period</string>
+    <string name="metric_in_month">In %1$s</string>
+
+    <!-- Charts -->
+    <string name="chart_income_vs_expenses">Income vs expenses</string>
+    <string name="chart_expense_distribution">Spending by category</string>
+    <string name="chart_monthly_spending">Monthly spending trend</string>
+    <string name="chart_savings_growth">Savings growth</string>
+    <string name="chart_savings_growth_hint">Running total of income minus spending in this period</string>
+    <string name="chart_savings_rate">Savings rate by month</string>
+    <string name="chart_account_distribution">Balance by account</string>
+    <string name="chart_budget_consumption">Budget use, %1$s</string>
+    <string name="chart_budget_empty">No budgets for this month yet. Budgets you set will show how much of each limit is used.</string>
+    <string name="chart_tap_hint">Tap the chart for details</string>
+    <string name="legend_income">Income</string>
+    <string name="legend_expenses">Expenses</string>
+    <string name="detail_income">Income %1$s</string>
+    <string name="detail_expenses">Expenses %1$s</string>
+    <string name="detail_net">Net %1$s</string>
+    <string name="detail_saved_so_far">Saved so far %1$s</string>
+    <string name="detail_rate">Saved %1$s of income</string>
+    <string name="detail_spent">Spent %1$s</string>
+    <string name="detail_total">Total</string>
+    <string name="detail_transactions">%1$d records</string>
+    <string name="detail_share">%1$s of positive balances</string>
+    <string name="budget_spent_of">%1$s of %2$s</string>
+    <string name="budget_over">Over by %1$s</string>
+    <string name="budget_left">%1$s left</string>
+    <string name="chart_other">Other</string>
+    <string name="chart_desc_bars">%1$s chart with %2$d bars</string>
+    <string name="chart_desc_donut">%1$s chart with %2$d slices</string>
+</resources>
