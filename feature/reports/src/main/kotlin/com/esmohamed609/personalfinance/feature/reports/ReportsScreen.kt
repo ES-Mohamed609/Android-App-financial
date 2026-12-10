@@ -15,8 +15,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -145,6 +147,7 @@ fun ReportsScreen(
     onOpenWallets: () -> Unit,
     onRetry: () -> Unit,
     modifier: Modifier = Modifier,
+    listState: LazyListState = rememberLazyListState(),
 ) {
     when (uiState) {
         ReportsUiState.Loading -> LoadingState(
@@ -174,6 +177,7 @@ fun ReportsScreen(
                 onPreviousPeriod = onPreviousPeriod,
                 onNextPeriod = onNextPeriod,
                 onSelectCurrency = onSelectCurrency,
+                listState = listState,
                 modifier = modifier,
             )
         }
@@ -187,11 +191,13 @@ private fun ReportContent(
     onPreviousPeriod: () -> Unit,
     onNextPeriod: () -> Unit,
     onSelectCurrency: (String) -> Unit,
+    listState: LazyListState,
     modifier: Modifier = Modifier,
 ) {
     val report = state.report
     val spacing = FinanceTheme.spacing
     LazyColumn(
+        state = listState,
         modifier = modifier
             .fillMaxSize()
             .testTag(ReportsTestTags.LIST),
