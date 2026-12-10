@@ -16,6 +16,9 @@ import com.esmohamed609.personalfinance.core.navigation.TopLevelDestination
 import com.esmohamed609.personalfinance.feature.activity.ActivityActions
 import com.esmohamed609.personalfinance.feature.activity.ActivityRoute
 import com.esmohamed609.personalfinance.feature.activity.ActivityViewModel
+import com.esmohamed609.personalfinance.feature.budgets.BudgetRoute
+import com.esmohamed609.personalfinance.feature.budgets.BudgetSummaryCard
+import com.esmohamed609.personalfinance.feature.budgets.BudgetViewModel
 import com.esmohamed609.personalfinance.feature.expense.ExpenseOverlays
 import com.esmohamed609.personalfinance.feature.expense.ExpenseViewModel
 import com.esmohamed609.personalfinance.feature.home.HomeRoute
@@ -27,6 +30,7 @@ import com.esmohamed609.personalfinance.feature.transfers.TransfersViewModel
 import com.esmohamed609.personalfinance.feature.wallets.WalletsRoute
 import com.esmohamed609.personalfinance.feature.wallets.WalletsViewModel
 import com.esmohamed609.personalfinance.ui.FinanceApp
+import com.esmohamed609.personalfinance.ui.ReportsHome
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
@@ -99,6 +103,14 @@ class MainActivity : ComponentActivity() {
                     )
                     IncomeOverlays(viewModel = incomeViewModel, snackbarHostState = snackbarHostState)
                     ExpenseOverlays(viewModel = expenseViewModel, snackbarHostState = snackbarHostState)
+                },
+                reportsContent = { openBudgets ->
+                    val budgetViewModel: BudgetViewModel = viewModel(factory = BudgetViewModel.factory(container.budgetUseCases))
+                    val budgetState by budgetViewModel.uiState.collectAsStateWithLifecycle()
+                    ReportsHome(budgetCard = { BudgetSummaryCard(uiState = budgetState, onOpen = openBudgets) })
+                },
+                budgetsContent = {
+                    BudgetRoute(viewModel = viewModel(factory = BudgetViewModel.factory(container.budgetUseCases)))
                 },
             )
         }

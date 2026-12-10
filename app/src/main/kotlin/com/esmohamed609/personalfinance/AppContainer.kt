@@ -3,6 +3,7 @@ package com.esmohamed609.personalfinance
 import android.content.Context
 import com.esmohamed609.personalfinance.core.data.RoomTransactionRunner
 import com.esmohamed609.personalfinance.core.data.account.OfflineAccountRepository
+import com.esmohamed609.personalfinance.core.data.budget.OfflineBudgetRepository
 import com.esmohamed609.personalfinance.core.data.account.RoomAccountBalances
 import com.esmohamed609.personalfinance.core.data.expense.FileReceiptStore
 import com.esmohamed609.personalfinance.core.data.expense.OfflineExpenseRepository
@@ -14,6 +15,8 @@ import com.esmohamed609.personalfinance.core.domain.account.AccountBalances
 import com.esmohamed609.personalfinance.core.datastore.PrivacySettingsStore
 import com.esmohamed609.personalfinance.core.domain.account.AccountHistoryChecker
 import com.esmohamed609.personalfinance.core.domain.account.AccountUseCases
+import com.esmohamed609.personalfinance.core.domain.budget.BudgetDashboardSource
+import com.esmohamed609.personalfinance.core.domain.budget.BudgetUseCases
 import com.esmohamed609.personalfinance.core.domain.dashboard.DashboardUseCases
 import com.esmohamed609.personalfinance.core.domain.dashboard.ExpenseDashboardSource
 import com.esmohamed609.personalfinance.core.domain.dashboard.IncomeDashboardSource
@@ -102,8 +105,14 @@ class AppContainer(context: Context) {
                 ExpenseDashboardSource(expenseRepository),
                 TransferDashboardSource(transferRepository),
             ),
+            budgets = BudgetDashboardSource(budgetUseCases.observeMonth),
         )
     }
 
     val privacySettings: PrivacySettingsStore by lazy { PrivacySettingsStore.create(context) }
+
+    /** Monthly category budgets, measured against persisted expenses only. */
+    val budgetUseCases: BudgetUseCases by lazy {
+        BudgetUseCases.create(OfflineBudgetRepository(database.budgetDao()))
+    }
 }

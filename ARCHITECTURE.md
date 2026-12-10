@@ -104,3 +104,23 @@ Rules the figures follow:
 4. Savings rate = (income − expenses) / income, rounded half up; shown as "—" when there is no income.
 
 `DashboardDatabaseTest` (core:data) and `HomeDashboardDatabaseTest` (app) seed Room and compare the summary and the rendered screen with independent SQL sums.
+
+## Budgets
+
+Monthly spending limits per expense category, built-in or custom. The Budget Dashboard is a full screen (`SecondaryDestination.BUDGETS`, route `budgets`) opened from a budget card on the Reports tab; Reports stays selected in the bottom bar while it is open.
+
+- `core:model` — `BudgetPlan` (one version of a category's limit), `BudgetPeriod`, `BudgetAlertLevel` (50, 75, 90, 100%), and the dashboard types `BudgetMonthOverview`, `CategoryBudgetStatus`, `BudgetTotals`, `BudgetAlert`.
+- `core:domain` — `BudgetRepository`, `BudgetCalculator` (pure math) and `BudgetUseCases`: observe a month, save, delete and undo. `BudgetClock.observeToday()` re-emits after each local midnight, so an open dashboard rolls into a new month by itself.
+- `core:database` — `budgets` table (auto-migrated). `BudgetDao.observeSpending` sums the `expenses` table per category and currency.
+- `core:data` — `OfflineBudgetRepository`.
+- `feature:budgets` — `BudgetViewModel`, the dashboard, editor sheet, delete dialog and `BudgetSummaryCard` for other screens.
+- Home reads the same numbers through `BudgetDashboardSource`, registered as the dashboard's `BudgetUsageSource` in `AppContainer`.
+
+Rules:
+
+1. **Periods** are calendar months in the device's current time zone. Expense dates are stored as local days, so a month is the inclusive range of its first to last day (leap years and 28 to 31 day months included).
+2. **Spending** is the sum of persisted expenses only. Transfers and savings deposits or withdrawals live in their own tables, so they never count. Only expenses in the budget's currency count toward it.
+3. **Versions.** A budget applies from the month it was set until the next version for that category. Creating, editing or deleting only changes the current month onward: edits write a version for this month, and deleting a budget that existed before this month writes a removal marker. Past months are read-only and keep the limit they really had, so the previous month comparison stays honest.
+4. **Thresholds** are compared exactly in minor units (`spent * 100 >= limit * threshold`). The percentage shown is rounded down, so 100% only appears once the budget is really reached.
+5. **Alerts** are in-app: an Alerts card on the dashboard lists every category at 50% or more, most severe first, and progress bars turn amber at 75% and rose at 90%. No system notifications are sent.
+6. The category foreign key cascades. A budget is a plan, not history, so it never blocks removing an unused custom category; categories with expenses are archived and keep their budget.

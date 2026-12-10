@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="budgets_title">Budgets</string>
+    <string name="budgets_loading">Loading budgets…</string>
+    <string name="budgets_error_title">Couldn\'t load your budgets</string>
+    <string name="budgets_error_message">Something went wrong while reading your budgets. Your data is safe on this device.</string>
+    <string name="budgets_empty_title">Plan your month</string>
+    <string name="budgets_empty_message">Set a monthly limit for categories like Food or Transportation and see how much is left as you spend.</string>
+    <string name="budgets_empty_past_title">No budgets this month</string>
+    <string name="budgets_empty_past_message">You didn\'t have any budgets in %s.</string>
+    <string name="budgets_add">Add budget</string>
+    <string name="budgets_previous_month">Previous month</string>
+    <string name="budgets_next_month">Next month</string>
+    <string name="budgets_past_read_only">Past months are read-only. Budgets can only be changed for the current month.</string>
+
+    <!-- Overview -->
+    <string name="budgets_overview_label">Spent this month</string>
+    <string name="budgets_overview_label_past">Spent in %s</string>
+    <string name="budgets_of_limit">of %s</string>
+    <string name="budgets_remaining">%s left</string>
+    <string name="budgets_over">%s over</string>
+    <string name="budgets_percent_used">%d%% used</string>
+    <plurals name="budgets_days_left">
+        <item quantity="one">%d day left</item>
+        <item quantity="other">%d days left</item>
+    </plurals>
+    <string name="budgets_vs_last_month_up">%d%% more than last month</string>
+    <string name="budgets_vs_last_month_down">%d%% less than last month</string>
+    <string name="budgets_vs_last_month_same">Same as last month</string>
+    <string name="budgets_vs_last_month_none">Nothing spent last month</string>
+    <string name="budgets_last_month">Last month: %s</string>
+    <string name="budgets_last_month_with_limit">Last month: %1$s of %2$s</string>
+
+    <!-- Alerts -->
+    <string name="budgets_alerts_title">Alerts</string>
+    <string name="budgets_alert_half">%1$s reached 50%% of its budget</string>
+    <string name="budgets_alert_three_quarters">%1$s reached 75%% of its budget</string>
+    <string name="budgets_alert_ninety">%1$s reached 90%% of its budget</string>
+    <string name="budgets_alert_exceeded">%1$s is over budget</string>
+    <string name="budgets_alert_left">%s left this month</string>
+    <string name="budgets_alert_over">%s over the limit</string>
+
+    <!-- Category list -->
+    <string name="budgets_categories_title">Category budgets</string>
+    <string name="budgets_spent_of">%1$s of %2$s</string>
+    <string name="budgets_archived">%s (archived)</string>
+    <string name="budgets_custom">Custom</string>
+    <string name="budgets_open_dashboard">See budgets</string>
+    <string name="budgets_summary_none">No budgets yet. Set monthly limits to keep spending on track.</string>
+
+    <!-- Editor -->
+    <string name="budget_editor_new">New budget</string>
+    <string name="budget_editor_edit">Edit %s budget</string>
+    <string name="budget_editor_category">Category</string>
+    <string name="budget_editor_amount">Monthly limit</string>
+    <string name="budget_editor_currency">Currency</string>
+    <string name="budget_editor_hint">Applies from this month on. Earlier months keep their old limit.</string>
+    <string name="budget_editor_no_categories">Every active category already has a budget this month.</string>
+    <string name="budget_save">Save budget</string>
+    <string name="budget_delete">Delete budget</string>
+    <string name="budget_delete_title">Delete %s budget?</string>
+    <string name="budget_delete_message">The budget stops from this month on. Earlier months and your expenses are not changed.</string>
+    <string name="budget_delete_confirm">Delete</string>
+    <string name="budget_cancel">Cancel</string>
+
+    <string name="budget_error_category_missing">Choose a category</string>
+    <string name="budget_error_category_archived">This category is archived</string>
+    <string name="budget_error_already_budgeted">This category already has a budget this month</string>
+    <string name="budget_error_amount_blank">Enter a monthly limit</string>
+    <string name="budget_error_amount_invalid">Enter a valid amount</string>
+    <string name="budget_error_amount_not_positive">The limit must be more than zero</string>
+    <string name="budget_error_currency">Choose a supported currency</string>
+    <string name="budget_error_not_found">This budget no longer exists</string>
+
+    <!-- Messages -->
+    <string name="budget_message_saved">%s budget saved</string>
+    <string name="budget_message_deleted">%s budget deleted</string>
+    <string name="budget_message_undo">Undo</string>
+</resources>

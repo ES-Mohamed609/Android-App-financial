@@ -6,6 +6,9 @@ package com.esmohamed609.personalfinance.core.navigation
  */
 enum class SecondaryDestination(override val route: String, val parent: TopLevelDestination) : NavigationDestination {
     TRANSFERS("transfers", TopLevelDestination.WALLETS),
+
+    /** The Budget Dashboard, opened from the budget card on Reports. */
+    BUDGETS("budgets", TopLevelDestination.REPORTS),
     ;
 
     companion object {

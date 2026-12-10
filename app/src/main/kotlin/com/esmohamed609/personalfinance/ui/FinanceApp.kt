@@ -34,6 +34,7 @@ import com.esmohamed609.personalfinance.core.designsystem.theme.FinanceManagerTh
 import com.esmohamed609.personalfinance.core.model.ThemeMode
 import com.esmohamed609.personalfinance.core.navigation.SecondaryDestination
 import com.esmohamed609.personalfinance.core.navigation.TopLevelDestination
+import com.esmohamed609.personalfinance.core.navigation.navigateTo
 import com.esmohamed609.personalfinance.core.navigation.navigateToTopLevel
 
 /**
@@ -47,6 +48,9 @@ import com.esmohamed609.personalfinance.core.navigation.navigateToTopLevel
  * @param activityContent the Activity tab (income for now), given a way to switch tabs; when null a
  * placeholder is shown.
  * @param transfersContent the transfers screen, opened from Wallets; when null a placeholder is shown.
+ * @param reportsContent the Reports tab, given a way to open the Budget Dashboard; when null a
+ * placeholder is shown.
+ * @param budgetsContent the Budget Dashboard, opened over Reports; when null the route isn't added.
  */
 @Composable
 fun FinanceApp(
@@ -58,6 +62,8 @@ fun FinanceApp(
     activityContent: (@Composable (openTab: (TopLevelDestination) -> Unit) -> Unit)? = null,
     transfersContent: (@Composable () -> Unit)? = null,
     homeContent: (@Composable (openTab: (TopLevelDestination) -> Unit) -> Unit)? = null,
+    reportsContent: (@Composable (openBudgets: () -> Unit) -> Unit)? = null,
+    budgetsContent: (@Composable () -> Unit)? = null,
 ) {
     FinanceManagerTheme(darkTheme = themeMode.isDark()) {
         FinanceAppShell(
@@ -67,6 +73,8 @@ fun FinanceApp(
             activityContent = activityContent,
             transfersContent = transfersContent,
             homeContent = homeContent,
+            reportsContent = reportsContent,
+            budgetsContent = budgetsContent,
             navController = navController,
             modifier = modifier,
         )
@@ -83,11 +91,14 @@ private fun FinanceAppShell(
     activityContent: (@Composable (openTab: (TopLevelDestination) -> Unit) -> Unit)?,
     transfersContent: (@Composable () -> Unit)?,
     homeContent: (@Composable (openTab: (TopLevelDestination) -> Unit) -> Unit)?,
+    reportsContent: (@Composable (openBudgets: () -> Unit) -> Unit)?,
+    budgetsContent: (@Composable () -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
     val backStackEntry by navController.currentBackStackEntryAsState()
     val route = backStackEntry?.destination?.route
     val secondary = SecondaryDestination.fromRoute(route)
+    // A secondary screen keeps its parent tab selected.
     val currentDestination = secondary?.parent
         ?: TopLevelDestination.fromRoute(route)
         ?: TopLevelDestination.START
@@ -165,8 +176,21 @@ private fun FinanceAppShell(
                             TabContent(destination) {
                                 activityContent { tab -> navController.navigateToTopLevel(tab) }
                             }
+                        destination == TopLevelDestination.REPORTS && reportsContent != null ->
+                            TabContent(destination) {
+                                reportsContent { navController.navigateTo(SecondaryDestination.BUDGETS) }
+                            }
                         else -> PlaceholderScreen(destination)
                     }
+                }
+            }
+            if (budgetsContent != null) {
+                composable(SecondaryDestination.BUDGETS.route) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .testTag(AppTestTags.secondaryScreen(SecondaryDestination.BUDGETS)),
+                    ) { budgetsContent() }
                 }
             }
             composable(SecondaryDestination.TRANSFERS.route) {
@@ -203,4 +227,5 @@ private fun TabContent(destination: TopLevelDestination, content: @Composable ()
 private val SecondaryDestination.titleRes: Int
     get() = when (this) {
         SecondaryDestination.TRANSFERS -> R.string.transfers_title
+        SecondaryDestination.BUDGETS -> R.string.destination_budgets
     }

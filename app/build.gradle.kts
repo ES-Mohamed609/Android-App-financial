@@ -55,6 +55,7 @@ dependencies {
     implementation(project(":feature:expense"))
     implementation(project(":feature:activity"))
     implementation(project(":feature:home"))
+    implementation(project(":feature:budgets"))
 
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)
