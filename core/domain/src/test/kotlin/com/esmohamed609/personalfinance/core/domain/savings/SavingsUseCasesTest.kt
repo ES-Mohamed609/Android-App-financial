@@ -10,6 +10,7 @@ import com.esmohamed609.personalfinance.core.model.transfer.TransferPurpose
 import com.esmohamed609.personalfinance.core.model.account.Account
 import com.esmohamed609.personalfinance.core.model.account.AccountColor
 import com.esmohamed609.personalfinance.core.model.account.AccountType
+import com.esmohamed609.personalfinance.core.model.account.AccountWithBalance
 import com.esmohamed609.personalfinance.core.model.savings.GoalStatus
 import com.esmohamed609.personalfinance.core.model.savings.SavingsMovementType
 import kotlinx.coroutines.flow.first
@@ -249,6 +250,30 @@ class SavingsUseCasesTest {
         val totals = savings.observeOverview().first().totals.single()
         assertEquals(25_125L + 90_000L, totals.saved)
         assertEquals(2, totals.goalCount)
+
+        // The accounts overview (Home's total balance) reports the same wealth, funds included once.
+        // The fake account repository reports opening balances, so feed it the ledger balances.
+        val accountsOverview = accountUseCases.observeOverview.buildOverview(
+            ledger.accounts.all.map { AccountWithBalance(it, ledger.balance(it.id)) },
+        )
+        assertEquals(before, accountsOverview.wealthIn("EGP"))
+        assertEquals(25_125L + 90_000L, accountsOverview.savingsFundIn("EGP"))
+        assertEquals(before - 115_125L, accountsOverview.totals.single().amount)
+    }
+
+    @Test
+    fun dashboardSourceReportsEachGoalWithItsLedgerBalance() = runTest {
+        val cash = account("Cash", 100_000)
+        val laptop = goal(name = "Laptop Fund", target = "800")
+        deposit(laptop, cash, "120.50")
+
+        val goals = SavingsDashboardSource(savings.observeOverview).observeGoals().first()
+        val progress = goals.single()
+        assertEquals("goal:$laptop", progress.key)
+        assertEquals("Laptop Fund", progress.name)
+        assertEquals(12_050L, progress.saved)
+        assertEquals(80_000L, progress.target)
+        assertEquals("EGP", progress.currencyCode)
     }
 
     @Test

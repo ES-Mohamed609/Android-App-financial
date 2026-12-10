@@ -28,6 +28,12 @@ android {
     testOptions {
         // Compose UI tests run on the JVM with Robolectric, so they need the app's resources.
         unitTests.isIncludeAndroidResources = true
+        unitTests.all {
+            it.testLogging {
+                events("failed")
+                exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
+            }
+        }
     }
 }
 
@@ -48,6 +54,7 @@ dependencies {
     implementation(project(":feature:transfers"))
     implementation(project(":feature:expense"))
     implementation(project(":feature:activity"))
+    implementation(project(":feature:home"))
     implementation(project(":feature:goals"))
 
     implementation(platform(libs.androidx.compose.bom))

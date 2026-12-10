@@ -48,9 +48,14 @@ class ObserveAccountsOverviewUseCase(private val repository: AccountRepository) 
         repository.observeAccountsWithBalance().map(::buildOverview)
 
     internal fun buildOverview(accounts: List<AccountWithBalance>): AccountsOverview {
-        val (active, archived) = accounts
-            .filter { it.account.type.isUserSelectable }
-            .partition { it.account.isActive }
+        val (userAccounts, funds) = accounts.partition { it.account.type.isUserSelectable }
+        val (active, archived) = userAccounts.partition { it.account.isActive }
+        val fundTotals = funds.filter { it.account.isActive }
+            .groupBy { it.account.currencyCode }
+            .map { (code, items) ->
+                CurrencyTotal(code, items.fold(0L) { sum, item -> Math.addExact(sum, item.currentBalance) }, items.size)
+            }
+            .sortedBy { it.currencyCode }
         val totals = active
             .groupBy { it.account.currencyCode }
             .map { (code, items) ->
@@ -69,6 +74,7 @@ class ObserveAccountsOverviewUseCase(private val repository: AccountRepository) 
             activeAccounts = active.sortedWith(accountOrder),
             archivedAccounts = archived.sortedByDescending { it.account.archivedAt },
             totals = totals,
+            savingsFundTotals = fundTotals,
         )
     }
 

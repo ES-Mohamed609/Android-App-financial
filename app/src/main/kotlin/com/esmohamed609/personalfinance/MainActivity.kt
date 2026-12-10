@@ -18,6 +18,8 @@ import com.esmohamed609.personalfinance.feature.activity.ActivityRoute
 import com.esmohamed609.personalfinance.feature.activity.ActivityViewModel
 import com.esmohamed609.personalfinance.feature.expense.ExpenseOverlays
 import com.esmohamed609.personalfinance.feature.expense.ExpenseViewModel
+import com.esmohamed609.personalfinance.feature.home.HomeRoute
+import com.esmohamed609.personalfinance.feature.home.HomeViewModel
 import com.esmohamed609.personalfinance.feature.income.IncomeOverlays
 import com.esmohamed609.personalfinance.feature.goals.GoalsRoute
 import com.esmohamed609.personalfinance.feature.goals.GoalsViewModel
@@ -46,6 +48,19 @@ class MainActivity : ComponentActivity() {
                 themeMode = themeMode,
                 onThemeModeChange = { mode ->
                     lifecycleScope.launch { themeSettingsStore.setThemeMode(mode) }
+                },
+                homeContent = { openTab ->
+                    HomeRoute(
+                        viewModel = viewModel(
+                            factory = HomeViewModel.factory(
+                                dashboard = container.dashboardUseCases,
+                                hideBalances = container.privacySettings.hideBalances,
+                                setHideBalances = container.privacySettings::setHideBalances,
+                            ),
+                        ),
+                        onOpenWallets = { openTab(TopLevelDestination.WALLETS) },
+                        onOpenActivity = { openTab(TopLevelDestination.ACTIVITY) },
+                    )
                 },
                 walletsContent = { openTransfers ->
                     WalletsRoute(

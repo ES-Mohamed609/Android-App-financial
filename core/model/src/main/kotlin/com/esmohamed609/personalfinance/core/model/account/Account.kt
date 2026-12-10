@@ -43,6 +43,21 @@ data class AccountsOverview(
     val archivedAccounts: List<AccountWithBalance>,
     /** One entry per currency, the currency with the most active accounts first. */
     val totals: List<CurrencyTotal>,
+    /**
+     * Money held in savings goal funds (active SAVINGS_FUND accounts), per currency. These accounts
+     * are not listed and not in [totals]; total wealth is [totals] plus this, each counted once.
+     */
+    val savingsFundTotals: List<CurrencyTotal> = emptyList(),
 ) {
+    /** Wallets total plus savings goal funds in [currencyCode]: every account once. */
+    fun wealthIn(currencyCode: String): Long =
+        Math.addExact(
+            totals.firstOrNull { it.currencyCode == currencyCode }?.amount ?: 0L,
+            savingsFundIn(currencyCode),
+        )
+
+    fun savingsFundIn(currencyCode: String): Long =
+        savingsFundTotals.firstOrNull { it.currencyCode == currencyCode }?.amount ?: 0L
+
     val isEmpty: Boolean get() = activeAccounts.isEmpty() && archivedAccounts.isEmpty()
 }
